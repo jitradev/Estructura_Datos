@@ -21,6 +21,10 @@ import { construir, CTX_VECTOR, entero, vector } from '../memoria/construir';
 import { AlgId, ALGORITMOS } from '../ordenacion/pasos';
 import { construirArbol, CTX_ARBOL, srcArbol, srcNodo } from '../arboles/catalogo';
 import { DibujoArbol } from '../arboles/DibujoArbol';
+import { ctxGrafo, Familia, Grafo, GRAFOS, listaAdy, matriz, srcDijkstra, srcFloyd, srcLista, srcMatriz } from '../grafos/catalogo';
+import { DibujoGrafo } from '../grafos/DibujoGrafo';
+import { Constructor } from '../memoria/construir';
+import { memoriaVacia } from '../memoria/modelo';
 
 
 export interface MesaLab {
@@ -222,7 +226,95 @@ eliminar(arbol, 3);
   ];
 })();
 
-const TEMA: Record<GrupoVer, string> = { listas: '2', pilas: '3', colas: '4', ordenacion: '7', arboles: '8-9' };
+/** Topics 10 and 11: the level map in a matrix, in lists and with weights, with every function of its project. */
+const grafos: MesaLab[] = (() => {
+  const mesa = (id: string, nombre: string, corto: string, familia: string, fam: Familia, g: Grafo, srcs: string[], inicial: () => Memoria, resumen: string, ejemplo: string): MesaLab => {
+    const { preludio, cabeceras } = funcionesDe(srcs);
+    const ctx = { ...ctxGrafo(fam, g), preludio };
+    return {
+      id,
+      grupo: 'grafos',
+      nombre,
+      corto,
+      familia,
+      resumen,
+      ctx,
+      inicial,
+      dibujar: (mem, prev, mini) => <DibujoGrafo mem={mem} prev={prev} ctx={ctx} compacto={mini} />,
+      funciones: cabeceras,
+      ejemplo,
+    };
+  };
+  const conPartes = (fam: Familia, g: Grafo, partes: Constructor[]) => () => {
+    const m = memoriaVacia();
+    partes.forEach((p) => p(m, ctxGrafo(fam, g)));
+    return m;
+  };
+  return [
+    mesa(
+      'grafo-matriz-lab',
+      'Matriz de adyacencia',
+      'Matriz',
+      'Tema 10',
+      'matriz',
+      GRAFOS.mapa,
+      [srcMatriz],
+      conPartes('matriz', GRAFOS.mapa, [matriz('adj', GRAFOS.mapa)]),
+      'Empiezas con `int adj[N][N]` con el mapa del deck (seis salas, de A a F). Llama a `anadirArista(adj, A, F)` o escribe tus funciones sobre la matriz; `N` y las letras son constantes.',
+      `int grado(int adj[N][N], int u) {
+    int g = 0;
+    for (int v = 0; v < N; v++)
+        if (existeArista(adj, u, v)) g++;
+    return g;
+}
+
+anadirArista(adj, A, F);
+int gA = grado(adj, A);
+`,
+    ),
+    mesa(
+      'grafo-lista-lab',
+      'Listas de adyacencia',
+      'Listas',
+      'Tema 10',
+      'lista',
+      GRAFOS.mapa,
+      [srcLista],
+      conPartes('lista', GRAFOS.mapa, [listaAdy('g', GRAFOS.mapa)]),
+      'Empiezas con el mapa del deck en listas: `g` apunta al `ListaAdy` (en el proyecto es `ListaAdy g;` y se pasa `&g`). Recórrelo con `bfs(g, A)` o `dfsDesde(g, A)`, o escribe tus funciones: lo que escribe printf sale debajo.',
+      `int gradoLista(ListaAdy *g, int u) {
+    int n = 0;
+    for (Nodo *p = g->cabeza[u]; p != NULL; p = p->sig) n++;
+    return n;
+}
+
+int gC = gradoLista(g, C);
+bfs(g, A);
+`,
+    ),
+    mesa(
+      'grafo-pesos-lab',
+      'Grafo con pesos',
+      'Con pesos',
+      'Tema 11',
+      'pesos',
+      GRAFOS.pesos,
+      [srcDijkstra, srcFloyd],
+      conPartes('pesos', GRAFOS.pesos, [matriz('g', GRAFOS.pesos, true)]),
+      'Empiezas con `int g[N][N]` con los pesos del mapa del deck (0 = no hay pasillo). Tienes `dijkstra` y `floyd`: declara los arrays que necesites, como `int dist[N], pred[N];`.',
+      `int dist[N], pred[N];
+dijkstra(g, C, dist, pred);
+int v = F;
+while (v != -1) {
+    printf("%c ", 'A' + v);
+    v = pred[v];
+}
+`,
+    ),
+  ];
+})();
+
+const TEMA: Record<GrupoVer, string> = { listas: '2', pilas: '3', colas: '4', ordenacion: '7', arboles: '8-9', grafos: '10-11' };
 
 /** Only the structures of the visible topics. */
-export const MESAS: MesaLab[] = [...listas, ...pilas, ...colas, ...ordenacion, ...arboles].filter((m) => temaVisible(TEMA[m.grupo]));
+export const MESAS: MesaLab[] = [...listas, ...pilas, ...colas, ...ordenacion, ...arboles, ...grafos].filter((m) => temaVisible(TEMA[m.grupo]));

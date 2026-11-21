@@ -75,7 +75,13 @@ class Retorno {
 class Rotura {}
 class Seguir {}
 
-type Loc = { k: 'var'; marco: number; nombre: string } | { k: 'campo'; id: number; campo: string } | { k: 'elem'; id: number; campo: string; i: number } | { k: 'objeto'; id: number };
+type Loc =
+  | { k: 'var'; marco: number; nombre: string }
+  | { k: 'campo'; id: number; campo: string }
+  | { k: 'elem'; id: number; campo: string; i: number }
+  | { k: 'objeto'; id: number }
+  /** A whole row of a two-dimensional array (adj[u]), starting at cell i. */
+  | { k: 'fila'; id: number; campo: string; i: number };
 
 interface FuncionX extends Funcion {
   silenciosa: boolean;
@@ -91,8 +97,8 @@ export function ejecutar(src: string, ctx: Contexto, inicial: Memoria, op: Opcio
   let prog: Programa;
   let preludio: Programa = { funciones: [], sentencias: [] };
   try {
-    prog = analizar(src, tipos, !!ctx.tipoArray);
-    if (ctx.preludio) preludio = analizar(ctx.preludio, tipos, !!ctx.tipoArray);
+    prog = analizar(src, tipos, !!ctx.tipoArray || !!ctx.tipoGrafo);
+    if (ctx.preludio) preludio = analizar(ctx.preludio, tipos, !!ctx.tipoArray || !!ctx.tipoGrafo);
   } catch (e) {
     if (e instanceof ErrorSintaxis) return { pasos, error: { linea: e.linea, mensaje: e.message, tipo: 'sintaxis' }, memFinal: m, fugas: [] };
     throw e;
@@ -160,6 +166,9 @@ export function ejecutar(src: string, ctx: Contexto, inicial: Memoria, op: Opcio
         return (objeto(l.id, e).campos[l.campo] as Valor[])[l.i];
       case 'objeto':
         return fallar(e.linea, 'tipo', `«${txt(e)}» es un struct entero: usa uno de sus campos.`);
+      case 'fila':
+        objeto(l.id, e);
+        return { k: 'ref', r: { k: 'elem', id: l.id, campo: l.campo, i: l.i } };
     }
   }
 
@@ -179,6 +188,9 @@ export function ejecutar(src: string, ctx: Contexto, inicial: Memoria, op: Opcio
         return;
       case 'objeto':
         fallar(e.linea, 'tipo', 'No se puede asignar un struct entero en estos ejercicios.');
+        return;
+      case 'fila':
+        fallar(e.linea, 'tipo', `«${txt(e)}» es una fila entera de la matriz: no se le puede asignar nada. Cambia sus casillas, como ${txt(e)}[0] = 1.`);
     }
   }
 
@@ -217,6 +229,7 @@ export function ejecutar(src: string, ctx: Contexto, inicial: Memoria, op: Opcio
           if (v.k === 'int') return fallar(e.linea, 'tipo', `«${txt(e.a)}» es un número, no un puntero.`);
           const r = v.r;
           if (r.k === 'obj') return { k: 'objeto', id: objeto(r.id, e, e.a).id };
+          if (r.k === 'mat') return { k: 'fila', id: objeto(r.id, e, e.a).id, campo: r.campo, i: 0 };
           if (r.k === 'var') return { k: 'var', marco: r.marco, nombre: r.nombre };
           objeto(r.id, e, e.a);
           return r.k === 'campo' ? { k: 'campo', id: r.id, campo: r.campo } : { k: 'elem', id: r.id, campo: r.campo, i: r.i };
@@ -247,12 +260,24 @@ export function ejecutar(src: string, ctx: Contexto, inicial: Memoria, op: Opcio
           const pv = l.k === 'objeto' ? null : leer(l, e.a);
           if (pv?.k === 'nulo') return fallar(e.linea, 'nulo', `«${txt(e.a)}» vale NULL: no hay ningún array al que ir.`);
           if (pv?.k === 'basura') return fallar(e.linea, 'basura', `«${txt(e.a)}» no está inicializado.`);
+          if (pv?.k === 'ref' && pv.r.k === 'mat') {
+            // adj[u]: a row of the matrix
+            const o = objeto(pv.r.id, e, e.a);
+            const filas = (o.campos[pv.r.campo] as Valor[]).length / o.cols!;
+            const f = entero(valor(e.i), e.i);
+            if (f < 0 || f >= filas) fallar(e.linea, 'array', `«${txt(e)}» se sale de la matriz: tiene ${filas} filas (de 0 a ${filas - 1}) y el índice vale ${f}.`);
+            return { k: 'fila', id: o.id, campo: pv.r.campo, i: f * o.cols! };
+          }
           if (pv?.k !== 'ref' || pv.r.k !== 'elem') return fallar(e.linea, 'tipo', `«${txt(e.a)}» no es un array.`);
           id = objeto(pv.r.id, e, e.a).id;
           campo = pv.r.campo;
           base = pv.r.i;
         }
-        const i = base + entero(valor(e.i), e.i);
+        const j = entero(valor(e.i), e.i);
+        const i = base + j;
+        const cols = l.k === 'fila' ? m.objetos[id].cols : undefined;
+        if (cols && (j < 0 || j >= cols))
+          fallar(e.linea, 'array', `«${txt(e)}» se sale de la fila: tiene ${cols} columnas (de 0 a ${cols - 1}) y el índice vale ${j}.`);
         const n = (m.objetos[id].campos[campo] as Valor[]).length;
         if (i < 0 || i >= n)
           fallar(e.linea, 'array', `«${txt(e)}» se sale del array: tiene ${n} casillas (de 0 a ${n - 1}) y el índice vale ${i}.`);
@@ -339,6 +364,7 @@ export function ejecutar(src: string, ctx: Contexto, inicial: Memoria, op: Opcio
         if (e.op === '&') {
           const l = loc(e.a);
           if (l.k === 'objeto') return { k: 'ref', r: { k: 'obj', id: l.id } };
+          if (l.k === 'fila') return { k: 'ref', r: { k: 'elem', id: l.id, campo: l.campo, i: l.i } };
           return { k: 'ref', r: l };
         }
         const l = loc(e.a);
@@ -406,13 +432,15 @@ export function ejecutar(src: string, ctx: Contexto, inicial: Memoria, op: Opcio
       if (!fmt || fmt.k !== 'str') return fallar(e.linea, 'tipo', `${e.f} empieza por una cadena entre comillas, como printf("%d ", x).`);
       const args = resto.map((a) => valor(a));
       let k = 0;
-      let escrito = fmt.v.replace(/%[dic%]/g, (f) => {
-        if (f === '%%') return '%';
+      let escrito = fmt.v.replace(/%(-?\d*)([dic%])/g, (f, ancho: string, c: string) => {
+        if (c === '%') return '%';
         const a = args[k++];
         if (!a) return fallar(e.linea, 'tipo', `Falta un valor para el ${f} de printf.`);
         if (a.k === 'basura') return fallar(e.linea, 'basura', `«${txt(resto[k - 1])}» no está inicializado: no se puede escribir.`);
         if (a.k !== 'int') return fallar(e.linea, 'tipo', `«${txt(resto[k - 1])}» no es un número: printf con ${f} escribe enteros.`);
-        return f === '%c' ? String.fromCharCode(a.v) : String(a.v);
+        const t = c === 'c' ? String.fromCharCode(a.v) : String(a.v);
+        const w = Number(ancho) || 0;
+        return w < 0 ? t.padEnd(-w) : t.padStart(w);
       });
       if (e.f === 'puts') escrito += '\n';
       m.salida = (m.salida ?? '') + escrito;
@@ -441,7 +469,7 @@ export function ejecutar(src: string, ctx: Contexto, inicial: Memoria, op: Opcio
       if (f.silenciosa) silencio--;
     }
     // the local arrays of the call die with it (pointers to them are left dangling, as in C)
-    for (const v of m.marcos.pop()!.vars) if (v.array && v.valor.k === 'ref' && v.valor.r.k === 'elem') delete m.objetos[v.valor.r.id];
+    for (const v of m.marcos.pop()!.vars) if (v.array && v.valor.k === 'ref' && (v.valor.r.k === 'elem' || v.valor.r.k === 'mat')) delete m.objetos[v.valor.r.id];
     return r ?? NULO;
   }
 
@@ -459,6 +487,31 @@ export function ejecutar(src: string, ctx: Contexto, inicial: Memoria, op: Opcio
         contar(s.linea);
         const mc = m.marcos[marco()];
         for (const v of s.vars) {
+          if (v.arr?.cols) {
+            // int adj[N][N]: one object with the rows one after another
+            const filas = entero(valor(v.arr.tam!), v.arr.tam!);
+            const cols = entero(valor(v.arr.cols), v.arr.cols);
+            if (filas < 1 || cols < 1 || filas * cols > 144) fallar(s.linea, 'array', `La matriz «${v.nombre}» tendría ${filas} × ${cols} casillas: aquí caben hasta 144.`);
+            const conValores = !!(v.arr.lista || v.arr.filas);
+            const celdas: Valor[] = Array.from({ length: filas * cols }, () => (conValores ? int(0) : BASURA));
+            if (v.arr.filas) {
+              if (v.arr.filas.length > filas) fallar(s.linea, 'array', `«${v.nombre}» tiene ${filas} filas y le das ${v.arr.filas.length}.`);
+              v.arr.filas.forEach((fila, f) => {
+                if (fila.length > cols) fallar(s.linea, 'array', `Cada fila de «${v.nombre}» tiene ${cols} casillas y a la ${f} le das ${fila.length} valores.`);
+                fila.forEach((x, c) => (celdas[f * cols + c] = int(entero(valor(x), x))));
+              });
+            } else
+              (v.arr.lista ?? []).forEach((x, k) => {
+                if (k >= celdas.length) fallar(s.linea, 'array', `«${v.nombre}» tiene ${celdas.length} casillas y le das más valores.`);
+                celdas[k] = int(entero(valor(x), x));
+              });
+            const o = nuevoArray(m, v.nombre, celdas, cols);
+            const nueva = { nombre: v.nombre, tipo: { base: 'int', ptr: 1 }, valor: aPrimera(o), array: true };
+            const i = mc.vars.findIndex((x) => x.nombre === v.nombre);
+            if (i >= 0) mc.vars[i] = nueva;
+            else mc.vars.push(nueva);
+            continue;
+          }
           if (v.arr) {
             const tam = v.arr.tam ? entero(valor(v.arr.tam), v.arr.tam) : v.arr.lista!.length;
             const lista = (v.arr.lista ?? []).map((x) => int(entero(valor(x), x)));

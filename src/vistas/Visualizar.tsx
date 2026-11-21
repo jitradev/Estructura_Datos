@@ -24,6 +24,8 @@ import { OrdenacionGallery } from '../ordenacion/OrdenacionVer';
 import { ALGORITMOS } from '../ordenacion/pasos';
 import { ArbolGallery } from './ArbolView';
 import { ARBOLES } from '../arboles/catalogo';
+import { GrafoGallery } from './GrafoView';
+import { GRAFOS_VER } from '../grafos/catalogo';
 
 const COMPARA: { pregunta: string; r: Record<string, string> }[] = [
   { pregunta: 'Enlaces por nodo', r: { simple: '1: siguiente', doble: '2: siguiente y anterior', circular: '1: siguiente', 'circular-doble': '2: siguiente y anterior' } },
@@ -61,6 +63,7 @@ export function Visualizar({ grupo = 'listas' }: { grupo?: GrupoVer }) {
       {actual.id === 'colas' && <QueueGallery />}
       {actual.id === 'ordenacion' && <OrdenacionGallery />}
       {actual.id === 'arboles' && <ArbolGallery />}
+      {actual.id === 'grafos' && <GrafoGallery />}
     </main>
   );
 }
@@ -71,6 +74,7 @@ const GRUPOS: { id: GrupoVer; cuantas: number; visible: () => boolean }[] = [
   { id: 'colas', cuantas: COLAS.length, visible: () => temaVisible('4') },
   { id: 'ordenacion', cuantas: ALGORITMOS.length, visible: () => true },
   { id: 'arboles', cuantas: ARBOLES.length, visible: () => temaVisible('8-9') },
+  { id: 'grafos', cuantas: GRAFOS_VER.length, visible: () => temaVisible('10-11') },
 ];
 
 /** Cards and comparison table of the four lists. */

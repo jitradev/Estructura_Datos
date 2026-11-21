@@ -190,6 +190,42 @@ export const DIBUJOS_TEMAS: Record<string, JSX.Element> = {
       </text>
     </svg>
   ),
+  // a small weighted graph with the shortest path from A to D in red
+  '10-11': (
+    <svg viewBox="0 0 280 110" aria-hidden>
+      {(
+        [
+          [60, 30, 140, 18, '3', false],
+          [60, 30, 120, 88, '1', true],
+          [120, 88, 140, 18, '1', false],
+          [140, 18, 220, 58, '6', false],
+          [120, 88, 220, 58, '2', true],
+        ] as const
+      ).map(([x1, y1, x2, y2, w, rojo], i) => (
+        <g key={i}>
+          <path d={`M${x1} ${y1}L${x2} ${y2}`} className={rojo ? 'lam-flecha lam-camino' : 'lam-flecha lam-arista'} />
+          <text x={(x1 + x2) / 2 + (i === 2 ? 9 : 0)} y={(y1 + y2) / 2 - 4} className={`lam-et centro ${rojo ? 'rojo' : ''}`}>
+            {w}
+          </text>
+        </g>
+      ))}
+      {(
+        [
+          [60, 30, 'A'],
+          [140, 18, 'B'],
+          [120, 88, 'C'],
+          [220, 58, 'D'],
+        ] as const
+      ).map(([x, y, l]) => (
+        <g key={l}>
+          <circle cx={x} cy={y} r="13" className="lam-caja" />
+          <text x={x} y={y + 4.5} className="lam-t peq">
+            {l}
+          </text>
+        </g>
+      ))}
+    </svg>
+  ),
   // a small search tree with the path of a search in red
   '8-9': (
     <svg viewBox="0 0 280 110" aria-hidden>

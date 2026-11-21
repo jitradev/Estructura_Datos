@@ -3,8 +3,8 @@ import { ejecutar } from '../interprete/ejecutar';
 import { MESAS } from '../vistas/mesas';
 
 describe('Laboratorio structures', () => {
-  it('has every list, stack and queue, the sorting tables of topic 7 and the trees', () => {
-    expect(MESAS.length).toBe(22);
+  it('has every list, stack and queue, the sorting tables of topic 7, the trees and the graphs', () => {
+    expect(MESAS.length).toBe(25);
   });
 
   it.each(MESAS.map((m) => [m.nombre, m]))('%s starts empty and runs its example', (_, m) => {
@@ -13,6 +13,7 @@ describe('Laboratorio structures', () => {
     expect(r.error).toBeUndefined();
     expect(r.fugas).toEqual([]);
     expect(JSON.stringify(r.memFinal)).not.toBe(JSON.stringify(ini));
-    expect(m.funciones.length).toBeGreaterThan(3);
+    // the graph projects are small: dijkstra.c and floyd.c have one function each
+    expect(m.funciones.length).toBeGreaterThan(m.grupo === 'grafos' ? 1 : 3);
   });
 });

@@ -8,6 +8,7 @@ import { EditorCodigo } from '../EditorCodigo';
 import { estadosLineas } from '../piezas';
 import { Reproductor, useReproductor } from '../Reproductor';
 import { DibujoArbol } from '../../arboles/DibujoArbol';
+import { DibujoGrafo } from '../../grafos/DibujoGrafo';
 
 interface Avance {
   prediccion?: boolean; // every case predicted (or shown)
@@ -99,6 +100,12 @@ export function Misterio({ ej, onResuelto }: { ej: EjMisterio; onResuelto: () =>
                   {ej.ctx.tipoArbol && (
                     <div className="mini-arbol">
                       <DibujoArbol mem={construir(ej.ctx, d.caso.inicial)} compacto titulo={`Árbol del caso ${d.caso.nombre}`} />
+                    </div>
+                  )}
+                  {/* and so is a graph: its picture and how memory keeps it */}
+                  {ej.ctx.tipoGrafo && (
+                    <div className="mini-grafo">
+                      <DibujoGrafo mem={construir(ej.ctx, d.caso.inicial)} ctx={ej.ctx} compacto titulo={`Grafo del caso ${d.caso.nombre}`} />
                     </div>
                   )}
                   {d.preguntas.map((p, j) => {

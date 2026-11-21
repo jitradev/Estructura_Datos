@@ -10,7 +10,7 @@ export function alcanzables(m: Memoria, marcos: number[]): Set<number> {
   const pila: number[] = [];
   const mirar = (v: Valor) => {
     if (v.k !== 'ref') return;
-    const id = v.r.k === 'obj' || v.r.k === 'campo' || v.r.k === 'elem' ? v.r.id : null;
+    const id = v.r.k === 'obj' || v.r.k === 'campo' || v.r.k === 'elem' || v.r.k === 'mat' ? v.r.id : null;
     if (id !== null && !vistos.has(id)) {
       vistos.add(id);
       pila.push(id);
@@ -90,6 +90,8 @@ export function huella(m: Memoria, observar: string[]): string {
         return `&${so(r.id)}.${r.campo}`;
       case 'elem':
         return `&${so(r.id)}.${r.campo}[${r.i}]`;
+      case 'mat':
+        return so(r.id);
     }
   };
   return observar
@@ -170,11 +172,46 @@ function forma(m: Memoria, v: Valor, vistos = new Set<number>()): string {
 
 const verArbol = (m: Memoria, v: Valor) => (v.k === 'nulo' ? 'NULL (árbol vacío)' : `el árbol ${forma(m, v)}`);
 
+/** A vertex as the graphs write it: 0 = A. */
+const letraV = (v: Valor | undefined) => (v && v.k === 'int' ? (v.v >= 0 && v.v < 26 ? String.fromCharCode(65 + v.v) : String(v.v)) : '?');
+
 function describirValor(m: Memoria, ctx: Contexto, nombre: string, v: Valor): string {
   if (v.k === 'int') return `${nombre} = ${v.v}`;
   if (v.k === 'nulo') return `${nombre} = NULL`;
   if (v.k === 'basura') return `${nombre} sin valor`;
   const r = v.r;
+  if (r.k === 'mat') {
+    // a matrix, row by row: «A: 0 1 1 | B: 1 0 0»
+    const o = m.objetos[r.id];
+    if (!o) return `${nombre} -> una matriz que ya no existe`;
+    const cs = o.campos[r.campo] as Valor[];
+    const c = o.cols!;
+    const filas = Array.from({ length: cs.length / c }, (_, i) =>
+      `${String.fromCharCode(65 + i)}: ${cs
+        .slice(i * c, i * c + c)
+        .map((x) => (x.k === 'int' ? (x.v >= 9999 ? '∞' : x.v) : '?'))
+        .join(' ')}`,
+    );
+    return `${nombre} = ${filas.join(' | ')}`;
+  }
+  if (r.k === 'obj' && m.objetos[r.id]?.tipo === 'ListaAdy') {
+    // adjacency lists: «A: B → C | B: A → D»
+    const o = m.objetos[r.id];
+    const filas = (o.campos.cabeza as Valor[]).map((c, u) => {
+      const vs: string[] = [];
+      const vistos = new Set<number>();
+      for (let x = c; x.k === 'ref' && x.r.k === 'obj' && !vistos.has(x.r.id) && vs.length < 20; ) {
+        const nd = m.objetos[x.r.id];
+        vistos.add(nd.id);
+        const pe = nd.campos.peso as Valor;
+        vs.push(letraV(nd.campos.vertice as Valor) + (pe.k === 'int' && pe.v !== 1 ? `(${pe.v})` : '') + (nd.liberado ? ' (liberado)' : ''));
+        if (nd.liberado) break;
+        x = nd.campos.sig as Valor;
+      }
+      return `${String.fromCharCode(65 + u)}: ${vs.length ? vs.join(' → ') : 'vacía'}`;
+    });
+    return `${nombre} = ${filas.join(' | ')}`;
+  }
   if (r.k === 'var') return `${nombre} -> &${r.nombre}`;
   if (r.k === 'campo') return `${nombre} -> &(campo ${r.campo})`;
   if (r.k === 'elem') {

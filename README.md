@@ -1,4 +1,4 @@
-# EDA · ejercicios interactivos de listas, pilas, colas, coste de algoritmos, tablas hash, ordenación y árboles
+# EDA · ejercicios interactivos de listas, pilas, colas, coste de algoritmos, tablas hash, ordenación, árboles y grafos
 
 Aplicación web, **solo frontend** (React + Vite + TypeScript), hermana de la de Lenguajes Formales. El alumnado escribe C (un C reducido: punteros, nodos, `malloc`, `free`, `if`, `while`, `for`), lo ejecuta y ve la memoria animada línea a línea con el convenio de los decks: en rojo lo que cambia, en gris lo que deja de valer, el nodo liberado con caja discontinua y aspa, y en ámbar los nodos a los que ya no llega nadie (fugas).
 
@@ -13,6 +13,7 @@ La portada (`#/`) es un menú con tres partes: **Ejercicios** (los temas, en `#/
 | 4 · Colas | 24 | 26 | 36 | 20 |
 | 6 · Tablas hash | 2 | 4 | 5 | 3 |
 | 8-9 · Árboles binarios y ABB | 5 | 15 | 9 | 8 |
+| 10-11 · Grafos | 6 | 28 | 11 | 8 |
 
 El tema 1 (Tipos Abstractos de Datos) tiene 10 de **Especifica el TAD**: Fracción, Conjunto y Complejo de clase, y Contador, Fecha, Vector2D, Bolsa, Agenda, BarraVida y Temporizador de la tanda de práctica y el cuadernillo.
 
@@ -85,6 +86,16 @@ El tema 8 (árboles binarios) y el 9 (árboles binarios de búsqueda) van en una
 - `src/arboles/DibujoArbol.tsx` dibuja el árbol con las columnas en inorden (un ABB se lee ordenado de izquierda a derecha), las variables que apuntan a nodos como etiquetas encima y las llamadas recursivas en curso arriba, con sus nodos sombreados. Lo usan Visualizar (`#/ver/arbol-binario`, `#/ver/abb`), el Laboratorio (`#/lab/arboles`) y los ejercicios con `ctx.tipoArbol`.
 - En los ejercicios los árboles se escriben `8(3(1,6),10(,14))`: `raizForma('raiz', ...)` construye uno con cualquier forma, `raizABB` y `arbolABB` insertan los valores en orden. En las misteriosas se dibuja el árbol de cada caso.
 - Hay un tipo de fallo más, «Recursión mal planteada», que solo se ofrece en este tema.
+
+## Grafos: temas 10 y 11 juntos
+
+El tema 10 (grafos) y el 11 (algoritmos con grafos) van en una sola sección, `10-11` (`src/ejercicios/tema10.ts`, 53 ejercicios con la etiqueta `Matriz`, `Listas`, `Recorridos`, `Dijkstra` o `Floyd`). El código es el de los proyectos, tal cual: `grafo_matriz.c` y `grafo_lista.c` del tema 10 (con `bfs`, `dfs` y `dfsDesde`) y `dijkstra.c` y `floyd.c` del tema 11, copiados en `src/grafos/c/`. Muchos ejercicios vienen de las tandas (`grado`, `esSimetrica`, `vecinosComunes`, `gradoEntrada`, `alReves`, `alcanzables`, `aCuantosPasillos`, `salaMasLejana`, `idaYVuelta`, `puntoDeEncuentro`, `matrizDeAlcance`, `cicloNegativo`...) y de los cuadernillos a papel (marcar al sacar, `quitarArista`, `costeCamino`, `dijkstraHasta`, Floyd con k por dentro, los misteriosos de grado impar y de parejas mutuas).
+
+- Los vértices son números (0 = A) y se dibujan con su letra. `N`, `INF` (9999) y las letras `A`, `B`, `C`... son constantes, como el `enum` de los main. En las listas, `g` es un `ListaAdy *` (en el proyecto main tiene `ListaAdy g;` y pasa `&g`).
+- El intérprete entiende ahora arrays de dos dimensiones (`int adj[N][N]`, como parámetro o local, con `{{0}}` o `{{0, 3, 1}, ...}`), con errores de fila y de columna fuera de rango, y el ancho en `printf` (`%2d`). Al corregir lo que escribe printf cuentan los números y, en grafos, las letras de los vértices.
+- `src/grafos/catalogo.ts` lee los grafos escritos como texto (`A-B, A-C`, `C-A 2`, `A->B 3`), los construye en memoria como los dejan los main (`matriz`, `matrizDist`, `matrizPred`, `listaAdy`) y tiene los grafos de los decks y los cuadernillos. `src/grafos/DibujoGrafo.tsx` dibuja el grafo con lo que hace el algoritmo (visitados, el vértice `u`, la cola, la pila de llamadas de `dfs`, la arista que se mira y, en Dijkstra, cada `dist` y el árbol de `pred`), junto a la matriz o las listas, los arrays (`visitado`, `dist`, `pred`, `cola`) y las variables de cada llamada.
+- Visualizar (`#/ver/grafos`) tiene cuatro páginas: matriz de adyacencia, listas de adyacencia (con los dos recorridos), Dijkstra y Floyd, con los grafos de ejemplo o cualquiera escrito a mano. El Laboratorio (`#/lab/grafos`) tiene el mapa del deck en matriz, en listas y con pesos.
+- Hay dos tipos de fallo más, «Valor inicial equivocado» y «Pasos en mal orden», que solo se ofrecen en este tema. `npm test` repite los main de los cuatro archivos y comprueba que dan las salidas de `salidas.txt`.
 
 ## Temas ocultos
 

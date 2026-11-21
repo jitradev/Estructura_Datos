@@ -172,6 +172,8 @@ export function Dibujo({ mem, prev, ctx, titulo }: { mem: Memoria; prev?: Memori
         return cajaCampo(r.id, r.campo);
       case 'elem':
         return cajaCampo(r.id, r.campo, r.i);
+      case 'mat':
+        return null;
     }
   };
 

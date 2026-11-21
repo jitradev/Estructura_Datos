@@ -40,7 +40,7 @@ export function Inicio() {
             <a key={t.id} className={`tarjeta-tema ${h === n ? 'completo' : ''}`} href={`#/tema/${t.id}`}>
               <span className="lamina">{DIBUJOS_TEMAS[t.id]}</span>
               <span className="cab-tema">
-                <span className="num-grande" aria-hidden>
+                <span className={`num-grande ${t.id.length > 3 ? 'largo' : ''}`} aria-hidden>
                   {t.id}
                 </span>
                 <span>
@@ -105,14 +105,14 @@ export function TemaPagina({ id }: { id: string }) {
   const hechos = tema.ejercicios.filter((e) => resueltos.has(e.id)).length;
   const total = tema.ejercicios.length;
   const siguiente = tema.ejercicios.find((e) => !resueltos.has(e.id));
-  const estructuras = [...new Set(tema.ejercicios.flatMap((e) => e.estructura ?? []))];
+  const estructuras = [...new Set([...(tema.ordenEstructuras ?? []), ...tema.ejercicios.flatMap((e) => e.estructura ?? [])])].filter((l) => tema.ejercicios.some((e) => e.estructura === l));
   const deLaEstructura = tema.ejercicios.filter((e) => filtroEstructura === null || e.estructura === filtroEstructura);
   const delGrupo = tema.ejercicios.filter((e) => filtro === null || grupo(e) === filtro);
   return (
     <main className="contenido">
       <Miga pasos={[['Ejercicios', '#/temas']]} />
       <header className="cab-pagina-tema">
-        <span className="num-grande" aria-hidden>
+        <span className={`num-grande ${tema.id.length > 3 ? 'largo' : ''}`} aria-hidden>
           {tema.id}
         </span>
         <div>

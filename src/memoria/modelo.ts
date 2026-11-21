@@ -11,7 +11,9 @@ export type Ref =
   | { k: 'obj'; id: number } // puntero a un struct
   | { k: 'var'; marco: number; nombre: string } // puntero a una variable (Nodo **p = &cab)
   | { k: 'campo'; id: number; campo: string } // puntero a un campo (p = &(*p)->siguiente)
-  | { k: 'elem'; id: number; campo: string; i: number };
+  | { k: 'elem'; id: number; campo: string; i: number }
+  /** A whole two-dimensional array (int adj[N][N]): indexing it gives a row. */
+  | { k: 'mat'; id: number; campo: string };
 
 export type Valor = { k: 'int'; v: number } | { k: 'nulo' } | { k: 'basura' } | { k: 'ref'; r: Ref };
 
@@ -39,6 +41,8 @@ export interface Objeto {
   liberadoEn?: number; // línea del free
   creadoEn?: number; // línea del malloc
   nombre?: string; // para los structs locales de main (pila, cola)
+  /** Columns of a two-dimensional int array, stored row after row. */
+  cols?: number;
 }
 
 export interface Variable {
@@ -75,6 +79,17 @@ export interface Contexto {
   tipoArray?: boolean;
   /** Topics 8 and 9: binary trees of Nodo (valor, derecha, izquierda) and Arbol; drawn with DibujoArbol. */
   tipoArbol?: boolean;
+  /** Topics 10 and 11: graphs (adjacency matrices, adjacency lists, Dijkstra and Floyd); drawn with DibujoGrafo. */
+  tipoGrafo?: GrafoDibujo;
+}
+
+/** How a graph is drawn: where each vertex goes and, when memory does not hold the graph, its edges. */
+export interface GrafoDibujo {
+  /** Position of each vertex (0 = A), in units; by default, a circle. */
+  pos?: [number, number][];
+  /** Edges drawn when no adjacency matrix or list is in memory (Floyd works on distances). */
+  aristas?: [number, number, number][];
+  dirigido?: boolean;
 }
 
 export const clonar = (m: Memoria): Memoria => structuredClone(m);
@@ -112,14 +127,16 @@ export function nuevoObjeto(m: Memoria, ctx: Contexto, tipo: string, heap: boole
 /** Type of a plain int array: an object with a single field named like the array. */
 export const TIPO_ARRAY = 'int[]';
 
-export function nuevoArray(m: Memoria, nombre: string, valores: Valor[]): Objeto {
+export function nuevoArray(m: Memoria, nombre: string, valores: Valor[], cols?: number): Objeto {
   const o: Objeto = { id: m.sigId++, tipo: TIPO_ARRAY, campos: { [nombre]: valores }, heap: false, liberado: false, nombre };
+  if (cols) o.cols = cols;
   m.objetos[o.id] = o;
   return o;
 }
 
 /** What an array variable holds: a pointer to its first cell, as in C. */
-export const aPrimera = (o: Objeto): Valor => ({ k: 'ref', r: { k: 'elem', id: o.id, campo: Object.keys(o.campos)[0], i: 0 } });
+export const aPrimera = (o: Objeto): Valor =>
+  o.cols ? { k: 'ref', r: { k: 'mat', id: o.id, campo: Object.keys(o.campos)[0] } } : { k: 'ref', r: { k: 'elem', id: o.id, campo: Object.keys(o.campos)[0], i: 0 } };
 
 export function mismoValor(a: Valor, b: Valor): boolean {
   if (a.k !== b.k) return false;
@@ -139,6 +156,8 @@ export function mismaRef(a: Ref, b: Ref): boolean {
       return a.id === (b as typeof a).id && a.campo === (b as typeof a).campo;
     case 'elem':
       return a.id === (b as typeof a).id && a.campo === (b as typeof a).campo && a.i === (b as typeof a).i;
+    case 'mat':
+      return a.id === (b as typeof a).id;
   }
 }
 

@@ -141,12 +141,15 @@ export type Sent =
   | { k: 'continue'; linea: number }
   | { k: 'vacia'; linea: number };
 
-/** A declared variable; `arr` when it is a local array (`int v[5]` or `int v[] = {3, 1, 2}`). */
+/**
+ * A declared variable; `arr` when it is a local array (`int v[5]` or `int v[] = {3, 1, 2}`), with
+ * `cols` when it has two dimensions (`int adj[N][N]`, `int d[3][3] = {{0, 3, 1}, ...}`).
+ */
 export interface VarDecl {
   nombre: string;
   ptr: number;
   init?: Expr;
-  arr?: { tam?: Expr; lista?: Expr[] };
+  arr?: { tam?: Expr; cols?: Expr; lista?: Expr[]; filas?: Expr[][] };
 }
 
 export interface Funcion {
@@ -217,12 +220,14 @@ export function analizar(src: string, tipos: string[], arraysLocales = false): P
                 const pn = ver();
                 if (pn.t !== 'id') throw new ErrorSintaxis(pn.linea, 'Falta el nombre del parámetro.');
                 p++;
-                // int v[] (or int v[N]) as a parameter is a pointer
+                // int v[] (or int v[N], or int adj[N][N]) as a parameter is a pointer
                 if (es('[')) {
-                  p++;
-                  if (!es(']')) expresion();
-                  comer(']');
                   pt.ptr++;
+                  while (es('[')) {
+                    p++;
+                    if (!es(']')) expresion();
+                    comer(']');
+                  }
                 }
                 params.push({ nombre: pn.v, tipo: pt });
               } while (es(',') && ++p);
@@ -265,18 +270,38 @@ export function analizar(src: string, tipos: string[], arraysLocales = false): P
         p++;
         const tam = es(']') ? undefined : expresion();
         comer(']', 'para cerrar el tamaño del array');
-        let lista: Expr[] | undefined;
-        if (es('=')) {
+        let cols: Expr | undefined;
+        if (es('[')) {
           p++;
+          if (es(']')) throw new ErrorSintaxis(n.linea, `Di cuántas columnas tiene «${n.v}», como en int ${n.v}[N][N].`);
+          cols = expresion();
+          comer(']', 'para cerrar las columnas del array');
+        }
+        const valores = (): Expr[] => {
           comer('{', 'para empezar los valores del array');
-          lista = [];
+          const l: Expr[] = [];
           if (!es('}'))
-            do lista.push(expresion());
+            do l.push(expresion());
             while (es(',') && ++p && !es('}'));
           comer('}', 'para cerrar los valores del array');
+          return l;
+        };
+        let lista: Expr[] | undefined;
+        let filas: Expr[][] | undefined;
+        if (es('=')) {
+          p++;
+          if (cols && es('{') && es('{', 1)) {
+            // {{0, 3, 1}, {INF, 0, INF}}: one list per row
+            p++;
+            filas = [];
+            do filas.push(valores());
+            while (es(',') && ++p && !es('}'));
+            comer('}', 'para cerrar los valores del array');
+          } else lista = valores();
         }
-        if (!tam && !lista) throw new ErrorSintaxis(n.linea, `Di el tamaño de «${n.v}», como en int ${n.v}[10], o dale valores: int ${n.v}[] = {3, 1, 2}.`);
-        vars.push({ nombre: n.v, ptr: 1, arr: { tam, lista } });
+        if (!tam && !lista && !filas) throw new ErrorSintaxis(n.linea, `Di el tamaño de «${n.v}», como en int ${n.v}[10], o dale valores: int ${n.v}[] = {3, 1, 2}.`);
+        if (cols && !tam) throw new ErrorSintaxis(n.linea, `Di cuántas filas tiene «${n.v}», como en int ${n.v}[N][N].`);
+        vars.push({ nombre: n.v, ptr: 1, arr: { tam, cols, lista, filas } });
       } else {
         let init: Expr | undefined;
         if (es('=')) {

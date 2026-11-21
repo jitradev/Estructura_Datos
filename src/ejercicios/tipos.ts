@@ -37,7 +37,7 @@ export interface EjProgramar extends Base {
   prohibidos?: string[];
 }
 
-export type TipoFallo = 'nulo' | 'liberado' | 'fuga' | 'pierde' | 'colgante' | 'array' | 'bucle' | 'caso' | 'enlace' | 'recursion';
+export type TipoFallo = 'nulo' | 'liberado' | 'fuga' | 'pierde' | 'colgante' | 'array' | 'bucle' | 'caso' | 'enlace' | 'recursion' | 'inicializacion' | 'orden';
 
 export const NOMBRE_FALLO: Record<TipoFallo, string> = {
   nulo: 'Acceso a NULL',
@@ -50,6 +50,8 @@ export const NOMBRE_FALLO: Record<TipoFallo, string> = {
   caso: 'Caso sin contemplar',
   enlace: 'Enlace sin actualizar',
   recursion: 'Recursión mal planteada',
+  inicializacion: 'Valor inicial equivocado',
+  orden: 'Pasos en mal orden',
 };
 
 /** Una función con un fallo típico: encontrar el caso, la línea, el tipo y arreglarla. */
@@ -234,4 +236,6 @@ export interface Tema {
   titulo: string;
   resumen: string;
   ejercicios: Ejercicio[];
+  /** Order of the structure filters on the topic page; by default, the order in which they first appear. */
+  ordenEstructuras?: string[];
 }

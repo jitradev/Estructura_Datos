@@ -21,7 +21,7 @@ export function nombreTipo(e: Ejercicio): string {
   if (e.tipo === 'fallo') return 'Encuentra el fallo';
   if (e.tipo === 'coste') return 'Calcula el coste';
   if (e.tipo === 'especificacion') return 'Especifica el TAD';
-  if (e.tipo === 'dispersion') return 'Rellena la tabla';
+  if (e.tipo === 'dispersion') return 'Haz la traza';
   if (e.tipo === 'misterio') return 'Función misteriosa';
   if (e.tipo === 'traza' || e.tipo === 'trazaGrafo' || e.tipo === 'trazaArbol') return 'Haz la traza';
   return e.codigoInicial && e.codigoInicial.includes('(') ? 'Escribe la función' : 'Programar a mano';

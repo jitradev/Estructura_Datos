@@ -31,6 +31,21 @@ describe('rellena la tabla', () => {
     expect(s.celdas.map(verCelda).join(' ')).toBe('. . . 10 31 24 5');
   });
 
+  it('paper exercise 3: search compares keys, not hashes', () => {
+    const s = simular(ej('6-12'));
+    expect(s.celdas.map(verCelda).join(' ')).toBe('14 . . 10 17 24 5');
+    expect(s.pasos.slice(-4).map((p) => [p.mira.join(' '), p.resultado])).toEqual([
+      ['3 4', 'está'],
+      ['5 6', 'está'],
+      ['0', 'está'],
+      ['3 4 5 6 0 1', 'no está'],
+    ]);
+  });
+
+  it('paper exercise 5: the table before the rehash', () => {
+    expect(simular(ej('6-13')).celdas.map(verCelda).join(' ')).toBe('38 40 51 3 16 29 . 7 20 . . 11 25');
+  });
+
   it('paper exercise 3: quadratic probing and double hashing', () => {
     const cuad = simular(ej('6-08'));
     expect(cuad.celdas.map(verCelda).join(' ')).toBe('. . 37 . 4 15 5 . 26 . .');

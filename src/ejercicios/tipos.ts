@@ -188,7 +188,7 @@ export interface EjDispersion {
   id: string;
   tipo: 'dispersion';
   titulo: string;
-  bloque: string;
+  bloque?: string;
   enunciado: string;
   pistas?: string[];
   alResolver?: string;

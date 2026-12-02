@@ -10,8 +10,8 @@
 struct Nodo {
     int valor;
     int altura;                 // NUEVO en el AVL: se guarda en el nodo
-    Nodo* derecha;
     Nodo* izquierda;
+    Nodo* derecha;
 };
 
 Nodo *crearNodo(int valor) {
@@ -21,8 +21,8 @@ Nodo *crearNodo(int valor) {
     }
     nuevo->valor = valor;
     nuevo->altura = 0;          // una hoja mide 0
-    nuevo->derecha = NULL;      // nace como hoja
     nuevo->izquierda = NULL;
+    nuevo->derecha = NULL;      // nace como hoja
     return nuevo;
 }
 

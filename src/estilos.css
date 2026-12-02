@@ -622,7 +622,7 @@ body, .editor-codigo, .editor-codigo *, .dibujo text, code, textarea { font-vari
 .vector-vacio { margin: 12px; }
 
 /* ------------------------------------------------ trace exercises (topic 7) */
-.etiqueta-tipo.traza, .etiqueta-tipo.trazaGrafo { background: #dbe8f5; color: #27507a; }
+.etiqueta-tipo.traza, .etiqueta-tipo.trazaGrafo, .etiqueta-tipo.trazaArbol { background: #dbe8f5; color: #27507a; }
 .grafo-traza { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 28px; margin-bottom: 6px; }
 .grafo-traza .grafo-svg { max-width: 420px; }
 .tabla-ancha { overflow-x: auto; }
@@ -795,3 +795,16 @@ body, .editor-codigo, .editor-codigo *, .dibujo text, code, textarea { font-vari
 @media (prefers-reduced-motion: reduce) {
   .dibujo-arbol .fl.trazar, .dibujo-arbol .nodo.nuevo { animation: none; }
 }
+
+/* Topics 8 and 9 on paper */
+.arbol-papel { max-width: 420px; margin: 6px 0 10px; }
+.arbol-papel .dibujo { max-height: 260px; }
+.tabla-arbol input.larga { width: 100%; min-width: 170px; }
+.tabla-arbol select { font: inherit; padding: 4px 6px; border-radius: 6px; }
+.tabla-arbol select.mal, .fila-espec select.mal { border-color: var(--carmin); background: var(--rojo-claro); }
+.tabla-arbol select.bien, .fila-espec select.bien { border-color: var(--verde); background: var(--verde-claro); }
+.fila-espec input.larga { flex: 1; min-width: 180px; }
+.pasos-arbol { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 16px; margin-top: 8px; }
+.pasos-arbol figure { margin: 0; }
+.pasos-arbol figcaption { font-size: 0.85rem; }
+.pasos-arbol .arbol-papel { max-width: none; }

@@ -77,7 +77,7 @@ export interface Contexto {
   tipoCola?: string;
   /** Topic 7: plain int arrays (int v[]), which can be declared in the code; drawn with DibujoVector. */
   tipoArray?: boolean;
-  /** Topics 8 and 9: binary trees of Nodo (valor, derecha, izquierda) and Arbol; drawn with DibujoArbol. */
+  /** Topics 8 and 9: binary trees of Nodo (valor, izquierda, derecha) and Arbol; drawn with DibujoArbol. */
   tipoArbol?: boolean;
   /** Topics 10 and 11: graphs (adjacency matrices, adjacency lists, Dijkstra and Floyd); drawn with DibujoGrafo. */
   tipoGrafo?: GrafoDibujo;

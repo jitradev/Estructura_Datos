@@ -262,7 +262,43 @@ export interface EjTrazaGrafo {
   explicacion: string;
 }
 
-export type Ejercicio = (EjCodigo | EjCoste | EjEspec | EjDispersion | EjTraza | EjTrazaGrafo) & { estructura?: string };
+/** A question about a whole tree, answered with a number (or yes/no as 1/0). */
+export interface PreguntaArbol {
+  q: 'nodos' | 'hojas' | 'internos' | 'niveles' | 'nivel' | 'fe' | 'esABB' | 'esAVL';
+  /** The node asked about (nivel, fe). */
+  x?: number;
+}
+
+/**
+ * Topics 8 and 9 on paper. `recorridos`: write the traversals of a drawn tree. `reconstruir`:
+ * from the preorder and inorder, find the tree and write its postorder and level order.
+ * `propiedades`: count and check things on a drawn tree. `abb` and `avl`: run insertions and
+ * deletions, writing the preorder after each one (and, in an AVL, the rotation it needs).
+ * Everything is simulated in src/ejercicios/trazaArbol.ts.
+ */
+export interface EjTrazaArbol {
+  id: string;
+  tipo: 'trazaArbol';
+  titulo: string;
+  bloque?: string;
+  estructura?: string;
+  enunciado: string;
+  pistas?: string[];
+  alResolver?: string;
+  modo: 'recorridos' | 'reconstruir' | 'propiedades' | 'abb' | 'avl';
+  /** The tree of the statement, «8(3(1,6),10(,14))». */
+  forma?: string;
+  /** abb, avl: values already inserted in this order (no steps asked for them). */
+  inicial?: number[];
+  ops?: { op: 'insertar' | 'eliminar'; x: number }[];
+  /** recorridos: which traversals are asked (the three of class by default). */
+  recorridos?: ('pre' | 'in' | 'post' | 'niveles')[];
+  preguntas?: PreguntaArbol[];
+  /** Shown once solved. */
+  explicacion: string;
+}
+
+export type Ejercicio = (EjCodigo | EjCoste | EjEspec | EjDispersion | EjTraza | EjTrazaGrafo | EjTrazaArbol) & { estructura?: string };
 
 export interface Tema {
   id: string;

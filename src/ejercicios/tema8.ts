@@ -9,6 +9,8 @@ import { c } from './sangrado';
 import { porTipo } from './orden';
 import { EjCodigo, Tema } from './tipos';
 import { EJERCICIOS_AVL } from './tema9AVL';
+import { EJERCICIOS_PAPEL } from './tema8Papel';
+import { EJERCICIOS_MANO } from './tema8Mano';
 
 const ctx = CTX_ARBOL;
 /** The search tree of the examples: 8(3(1,6(4,7)),10(,14(13,))). */
@@ -1031,6 +1033,7 @@ export const tema8: Tema = {
   id: '8-9',
   titulo: 'Árboles binarios, ABB y AVL',
   resumen:
-    'Los temas 8 y 9 juntos: árboles binarios (recorridos en preorden, inorden y postorden, y recursión sobre los dos subárboles) árboles binarios de búsqueda (buscar, insertar y eliminar) y árboles AVL (altura, factor de equilibrio y rotaciones). Los structs y las funciones de los proyectos Arboles y AVL.',
-  ejercicios: porTipo([...ejercicios, ...EJERCICIOS_AVL], (e) => e.estructura ?? BIN),
+    'Los temas 8 y 9 juntos: árboles binarios (recorridos en preorden, inorden y postorden, y recursión sobre los dos subárboles), árboles binarios de búsqueda (buscar, insertar y eliminar) y árboles AVL (altura, factor de equilibrio y rotaciones). Los structs y las funciones de los proyectos Arboles y AVL.',
+  // the ones on paper first, as on the topic page
+  ejercicios: [...EJERCICIOS_PAPEL, ...porTipo([...ejercicios, ...EJERCICIOS_MANO, ...EJERCICIOS_AVL], (e) => e.estructura ?? BIN)],
 };

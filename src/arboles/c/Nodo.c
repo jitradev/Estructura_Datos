@@ -5,8 +5,8 @@
 
 struct Nodo {
     int valor;
-    Nodo* derecha;
     Nodo* izquierda;
+    Nodo* derecha;
 };
 
 Nodo *crearNodo(int valor) {
@@ -15,8 +15,8 @@ Nodo *crearNodo(int valor) {
         return NULL;
     }
     nuevo->valor = valor;
-    nuevo->derecha = NULL;
     nuevo->izquierda = NULL;
+    nuevo->derecha = NULL;
     return nuevo;
 }
 

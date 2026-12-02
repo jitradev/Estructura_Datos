@@ -12,6 +12,7 @@ import { Especificacion } from './tipos/Especificacion';
 import { Dispersion } from './tipos/Dispersion';
 import { Traza } from './tipos/Traza';
 import { TrazaGrafo } from './tipos/TrazaGrafo';
+import { TrazaArbol } from './tipos/TrazaArbol';
 
 export const EtiquetaEstructura = ({ estructura }: { estructura?: string }) =>
   estructura ? <span className={`etiqueta-estructura ${estructura.toLowerCase().replace(/ /g, '-')}`}>{estructura}</span> : null;
@@ -22,7 +23,7 @@ export function nombreTipo(e: Ejercicio): string {
   if (e.tipo === 'especificacion') return 'Especifica el TAD';
   if (e.tipo === 'dispersion') return 'Rellena la tabla';
   if (e.tipo === 'misterio') return 'Función misteriosa';
-  if (e.tipo === 'traza' || e.tipo === 'trazaGrafo') return 'Haz la traza';
+  if (e.tipo === 'traza' || e.tipo === 'trazaGrafo' || e.tipo === 'trazaArbol') return 'Haz la traza';
   return e.codigoInicial && e.codigoInicial.includes('(') ? 'Escribe la función' : 'Programar a mano';
 }
 
@@ -98,6 +99,8 @@ export function EjercicioPagina({ id }: { id: string }) {
         <Dispersion key={ej.id} ej={ej} onResuelto={onResuelto} />
       ) : ej.tipo === 'trazaGrafo' ? (
         <TrazaGrafo key={ej.id} ej={ej} onResuelto={onResuelto} />
+      ) : ej.tipo === 'trazaArbol' ? (
+        <TrazaArbol key={ej.id} ej={ej} onResuelto={onResuelto} />
       ) : ej.tipo === 'traza' ? (
         <Traza key={ej.id} ej={ej} onResuelto={onResuelto} />
       ) : (

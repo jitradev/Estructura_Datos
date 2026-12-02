@@ -1,5 +1,5 @@
-// Topics 8 and 9: the binary tree of the Arboles project (Nodo.c with valor, derecha and
-// izquierda behind accessor functions, and Arbol.c with the struct Arbol that keeps the root).
+// Topics 8 and 9: the binary tree of the Arboles project (Nodo.c with valor, izquierda and
+// derecha behind accessor functions, and Arbol.c with the struct Arbol that keeps the root).
 // What a tree looks like in memory, how an example one is built and which operations can be
 // watched step by step. The code that runs is the one in src/arboles/c, untouched.
 
@@ -22,8 +22,8 @@ export const STRUCTS_ARBOL: Contexto['structs'] = [
     nombre: 'Nodo',
     campos: [
       { nombre: 'valor', tipo: entero },
-      { nombre: 'derecha', tipo: ptr('Nodo') },
       { nombre: 'izquierda', tipo: ptr('Nodo') },
+      { nombre: 'derecha', tipo: ptr('Nodo') },
     ],
   },
   { nombre: 'Arbol', campos: [{ nombre: 'raiz', tipo: ptr('Nodo') }] },
@@ -63,8 +63,8 @@ export const STRUCTS_AVL: Contexto['structs'] = [
     campos: [
       { nombre: 'valor', tipo: entero },
       { nombre: 'altura', tipo: entero },
-      { nombre: 'derecha', tipo: ptr('Nodo') },
       { nombre: 'izquierda', tipo: ptr('Nodo') },
+      { nombre: 'derecha', tipo: ptr('Nodo') },
     ],
   },
   { nombre: 'Arbol', campos: [{ nombre: 'raiz', tipo: ptr('Nodo') }] },

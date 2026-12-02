@@ -11,7 +11,7 @@ function cuentas(es: Ejercicio[]): [string, number][] {
   const n = (f: (e: Ejercicio) => boolean) => es.filter(f).length;
   return (
     [
-      ['de traza', n((e) => e.tipo === 'traza' || e.tipo === 'trazaGrafo')],
+      ['de traza', n((e) => e.tipo === 'traza' || e.tipo === 'trazaGrafo' || e.tipo === 'trazaArbol')],
       ['de programar', n((e) => e.tipo === 'programar')],
       ['de fallos', n((e) => e.tipo === 'fallo')],
       ['misteriosas', n((e) => e.tipo === 'misterio')],

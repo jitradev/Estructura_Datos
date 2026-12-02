@@ -1,6 +1,6 @@
 // Controles para recorrer los pasos de una ejecución y el dibujo del paso actual.
 
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { Dibujo } from '../dibujo/Dibujo';
 import { DibujoVector } from '../dibujo/DibujoVector';
 import { Paso } from '../interprete/ejecutar';
@@ -50,7 +50,8 @@ export function Reproductor({
   ctx: Contexto;
   memInicial: Memoria;
   /** Otro dibujo en lugar del de por defecto. */
-  dibujar?: (mem: Memoria, prev?: Memoria) => ReactNode;
+  /** `historia`: the memories of the steps before this one. */
+  dibujar?: (mem: Memoria, prev?: Memoria, historia?: Memoria[]) => ReactNode;
   vacio?: string;
   /** ← and → move one step, outside text fields. */
   teclas?: boolean;
@@ -63,6 +64,7 @@ export function Reproductor({
   const paso = pasos?.[i];
   const mem = paso?.mem ?? memInicial;
   const prev = pasos && i > 0 ? pasos[i - 1].mem : undefined;
+  const historia = useMemo(() => (pasos ? pasos.slice(0, i).map((p) => p.mem) : []), [pasos, i]);
   const n = pasos?.length ?? 0;
   const tipoLista = LISTAS.find((t) => t.id === ctx.tipoLista);
   const tipoCola = COLAS.find((t) => t.id === ctx.tipoCola);
@@ -84,7 +86,7 @@ export function Reproductor({
   return (
     <div className={`reproductor ${controlesArriba ? 'arriba' : ''}`}>
       <div className="lienzo-memoria">
-        {dibujar ? dibujar(mem, prev) : tipoLista ? <DibujoLista mem={mem} prev={prev} tipo={tipoLista} /> : tipoCola ? <QueueDrawing mem={mem} prev={prev} tipo={tipoCola} /> : ctx.tipoArray ? <DibujoVector mem={mem} prev={prev} /> : ctx.tipoArbol ? <DibujoArbol mem={mem} prev={prev} /> : ctx.tipoGrafo ? <DibujoGrafo mem={mem} prev={prev} ctx={ctx} /> : <Dibujo mem={mem} prev={prev} ctx={ctx} />}
+        {dibujar ? dibujar(mem, prev, historia) : tipoLista ? <DibujoLista mem={mem} prev={prev} tipo={tipoLista} /> : tipoCola ? <QueueDrawing mem={mem} prev={prev} tipo={tipoCola} /> : ctx.tipoArray ? <DibujoVector mem={mem} prev={prev} /> : ctx.tipoArbol ? <DibujoArbol mem={mem} prev={prev} historia={historia} /> : ctx.tipoGrafo ? <DibujoGrafo mem={mem} prev={prev} ctx={ctx} /> : <Dibujo mem={mem} prev={prev} ctx={ctx} />}
       </div>
       <div className={`nota-paso ${paso?.error ? 'error' : ''}`} aria-live="polite">
         {!pasos && <span>{vacio}</span>}

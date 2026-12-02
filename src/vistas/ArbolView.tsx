@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { verValor } from '../interprete/ejecutar';
 import { Memoria, Valor } from '../memoria/modelo';
-import { ARBOLES, buscarArbol, construirArbol, CTX_ARBOL, ejecutarOpArbol, formaDe, structsArbol, TipoArbol } from '../arboles/catalogo';
+import { ARBOLES, buscarArbol, ejecutarOpArbol, formaDe, structsDe, TipoArbol } from '../arboles/catalogo';
 import { DibujoArbol } from '../arboles/DibujoArbol';
 import { Rico } from './comun';
 import { SelectorTipo } from './SelectorTipo';
@@ -17,11 +17,12 @@ import { Reproductor, useReproductor } from './Reproductor';
 const MAX = 12;
 
 export const COMPARA_ARBOLES: { pregunta: string; r: Record<string, string> }[] = [
-  { pregunta: 'Regla de orden', r: { 'arbol-binario': 'ninguna: cada nodo, hasta dos hijos', abb: 'izquierda < nodo < derecha, en cada nodo' } },
-  { pregunta: 'Buscar un valor', r: { 'arbol-binario': 'hay que mirar los dos subárboles: O(n)', abb: 'un solo camino desde la raíz: O(altura)' } },
-  { pregunta: 'Inorden', r: { 'arbol-binario': 'un orden cualquiera', abb: 'de menor a mayor' } },
-  { pregunta: 'Dónde entra uno nuevo', r: { 'arbol-binario': 'donde decida quien lo programa', abb: 'siempre como hoja, en su sitio' } },
-  { pregunta: 'Mínimo', r: { 'arbol-binario': 'recorrer todo el árbol', abb: 'bajar siempre por la izquierda' } },
+  { pregunta: 'Regla de orden', r: { 'arbol-binario': 'ninguna: cada nodo, hasta dos hijos', abb: 'izquierda < nodo < derecha, en cada nodo', avl: 'la del ABB' } },
+  { pregunta: 'Equilibrio', r: { 'arbol-binario': 'ninguno', abb: 'ninguno: con datos ordenados degenera en una lista', avl: 'en cada nodo, |fe| ≤ 1' } },
+  { pregunta: 'Altura con n nodos', r: { 'arbol-binario': 'entre log n y n', abb: 'entre log n y n', avl: 'siempre O(log n)' } },
+  { pregunta: 'Buscar un valor', r: { 'arbol-binario': 'hay que mirar los dos subárboles: O(n)', abb: 'un solo camino desde la raíz: O(altura)', avl: 'un solo camino: O(log n)' } },
+  { pregunta: 'Insertar', r: { 'arbol-binario': 'donde decida quien lo programa', abb: 'siempre como hoja, en su sitio', avl: 'como hoja y, al volver, rotar si hace falta' } },
+  { pregunta: 'Qué guarda el nodo', r: { 'arbol-binario': 'valor e hijos', abb: 'valor e hijos', avl: 'valor, hijos y su altura' } },
 ];
 
 const leerValores = (s: string) =>
@@ -65,10 +66,10 @@ export function ArbolPageRoute({ id }: { id: string }) {
 function ArbolPage({ tipo }: { tipo: TipoArbol }) {
   const [opIdx, setOpIdx] = useState(0);
   const [texto, setTexto] = useState(tipo.ejemplo.join(', '));
-  const [valor, setValor] = useState(tipo.id === 'abb' ? 5 : 6);
+  const [valor, setValor] = useState(tipo.valor);
   const op = tipo.operaciones[opIdx];
   const valores = useMemo(() => leerValores(texto), [texto]);
-  const res = useMemo(() => ejecutarOpArbol(op, valores, valor), [op, valores, valor]);
+  const res = useMemo(() => ejecutarOpArbol(tipo, op, valores, valor), [tipo, op, valores, valor]);
   const rep = useReproductor(res.pasos);
   useEffect(() => {
     rep.setIdx(0);
@@ -76,7 +77,8 @@ function ArbolPage({ tipo }: { tipo: TipoArbol }) {
   }, [res]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const final = rep.idx >= res.pasos.length - 1;
-  const ejemplo = useMemo(() => construirArbol(tipo.ejemplo), [tipo]);
+  const ejemplo = useMemo(() => tipo.construir(tipo.ejemplo), [tipo]);
+  const valorMain = res.memFinal.marcos[0].vars.find((v) => v.nombre === 'valor')?.valor;
 
   return (
     <main className="contenido ancho">
@@ -95,10 +97,16 @@ function ArbolPage({ tipo }: { tipo: TipoArbol }) {
             </ul>
             <details className="chuleta" open>
               <summary>Los structs</summary>
-              <EditorCodigo valor={structsArbol()} soloLectura minLineas={1} etiquetaAria="Structs del árbol" />
+              <EditorCodigo valor={structsDe(tipo.srcs)} soloLectura minLineas={1} etiquetaAria="Structs del árbol" />
             </details>
             <p className="nota">
               <Rico texto="Los campos del nodo se leen y se cambian con las funciones de `Nodo.c` (`obtenerValor`, `obtenerIzquierda`, `establecerDerecha`...), como en el proyecto. En el dibujo, la izquierda va siempre a la izquierda." />
+              {tipo.id === 'avl' && (
+                <>
+                  {' '}
+                  <Rico texto="Debajo de cada nodo, `h` es la altura que tiene guardada y `fe` su factor de equilibrio; el nodo se pone en rojo si `fe` llega a 2 o -2." />
+                </>
+              )}
             </p>
           </div>
           <div className="lienzo-memoria">
@@ -125,7 +133,7 @@ function ArbolPage({ tipo }: { tipo: TipoArbol }) {
               Árbol de partida
               <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="vacío" aria-describedby="ayuda-arbol" />
               <span id="ayuda-arbol" className="ayuda">
-                Se insertan en este orden, como en un ABB (hasta {MAX}); en blanco, vacío
+                {tipo.ayuda} (hasta {MAX}); en blanco, vacío
               </span>
             </label>
           )}
@@ -145,16 +153,20 @@ function ArbolPage({ tipo }: { tipo: TipoArbol }) {
           <section className="panel panel-codigo">
             <div className="panel-cab">
               <h2>Código</h2>
-              <span className="nota">de Arbol.c</span>
+              <span className="nota">de {tipo.archivo}</span>
             </div>
             <EditorCodigo valor={res.codigo} soloLectura estados={estadosLineas(res.pasos, rep.idx)} etiquetaAria="Código de la operación" />
-            <p className="nota">Las funciones de Nodo.c y las demás de Arbol.c (buscar, minimo...) se ejecutan de un solo paso.</p>
+            <p className="nota">
+              {tipo.id === 'avl'
+                ? 'Las funciones de Nodo.c y las demás de Arbol.c (actualizarAltura, factorEquilibrio, buscarNodo...) se ejecutan de un solo paso.'
+                : 'Las funciones de Nodo.c y las demás de Arbol.c (buscar, minimo...) se ejecutan de un solo paso.'}
+            </p>
           </section>
           <section className="panel panel-memoria">
             <div className="panel-cab">
               <h2>Memoria</h2>
             </div>
-            <Reproductor teclas controlesArriba pasos={res.pasos} rep={rep} ctx={CTX_ARBOL} memInicial={res.inicial} dibujar={(mem, prev) => <DibujoArbol mem={mem} prev={prev} />} />
+            <Reproductor teclas controlesArriba pasos={res.pasos} rep={rep} ctx={tipo.ctx} memInicial={res.inicial} dibujar={(mem, prev, historia) => <DibujoArbol mem={mem} prev={prev} historia={historia} />} />
             {res.error && (
               <div className="caja-error" role="alert">
                 <strong>{res.error.linea > 0 ? `Línea ${res.error.linea}: ` : ''}</strong>
@@ -166,6 +178,11 @@ function ArbolPage({ tipo }: { tipo: TipoArbol }) {
                 {res.devuelve && res.devuelve.k !== 'nulo' && !op.crea && (
                   <>
                     Devuelve <strong>{devuelto(res.devuelve, res.memFinal)}</strong>.{' '}
+                  </>
+                )}
+                {op.llamada(valor).includes('&valor') && valorMain?.k === 'int' && (
+                  <>
+                    En main, <code>valor = {valorMain.v}</code>.{' '}
                   </>
                 )}
                 {res.memFinal.salida && (
@@ -199,13 +216,13 @@ export function ArbolGallery() {
               <Rico texto={t.resumen[0]} />
             </span>
             <span className="lienzo-memoria mini-lienzo">
-              <DibujoArbol mem={construirArbol(t.ejemplo)} compacto />
+              <DibujoArbol mem={t.construir(t.ejemplo)} compacto />
             </span>
           </a>
         ))}
       </section>
       <section className="panel compara">
-        <h3>Los dos, cara a cara</h3>
+        <h3>Los tres, cara a cara</h3>
         <div className="tabla-scroll">
           <table>
             <thead>

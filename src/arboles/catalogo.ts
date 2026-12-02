@@ -8,8 +8,10 @@ import { trocear } from '../listas/trocear';
 import { Contexto, int, Memoria, memoriaVacia, NULO, nuevoObjeto, Valor } from '../memoria/modelo';
 import srcNodo from './c/Nodo.c?raw';
 import srcArbol from './c/Arbol.c?raw';
+import srcNodoAVL from './avl/Nodo.c?raw';
+import srcArbolAVL from './avl/Arbol.c?raw';
 
-export { srcNodo, srcArbol };
+export { srcNodo, srcArbol, srcNodoAVL, srcArbolAVL };
 
 const ptr = (base: string) => ({ base, ptr: 1 });
 const entero = { base: 'int', ptr: 0 };
@@ -33,18 +35,43 @@ const archivo = (src: string) => {
   return cache.get(src)!;
 };
 
-/** Every function of Nodo.c and Arbol.c but the ones in `menos`. */
-export function funcionesArbol(menos: string[] = []): string {
-  return [...archivo(srcNodo).funciones.values(), ...archivo(srcArbol).funciones.values()]
-    .filter((f) => !menos.includes(f.nombre))
+/** The print functions that use what the interpreter does not have (%*s, %+d): never loaded. */
+const SIN_CARGAR = ['dibujar', 'mostrarArbol'];
+
+/** Every function of the files but the ones in `menos`. */
+export function funcionesDe(srcs: string[], menos: string[] = []): string {
+  return srcs
+    .flatMap((s) => [...archivo(s).funciones.values()])
+    .filter((f) => !menos.includes(f.nombre) && !SIN_CARGAR.includes(f.nombre))
     .map((f) => f.texto)
     .join('\n\n');
 }
 
+/** Every function of Nodo.c and Arbol.c but the ones in `menos`. */
+export const funcionesArbol = (menos: string[] = []) => funcionesDe([srcNodo, srcArbol], menos);
+
 /** Topics 8 and 9: Nodo.c and Arbol.c, with all their functions available. */
 export const CTX_ARBOL: Contexto = { structs: STRUCTS_ARBOL, tipoArbol: true, preludio: '\n' + funcionesArbol() };
 
-export const structsArbol = () => [...archivo(srcNodo).structs, ...archivo(srcArbol).structs].join('\n\n');
+export const structsDe = (srcs: string[]) => srcs.flatMap((s) => archivo(s).structs).join('\n\n');
+export const structsArbol = () => structsDe([srcNodo, srcArbol]);
+
+/** The AVL project: the node keeps its height (an empty tree measures -1, a leaf 0). */
+export const STRUCTS_AVL: Contexto['structs'] = [
+  {
+    nombre: 'Nodo',
+    campos: [
+      { nombre: 'valor', tipo: entero },
+      { nombre: 'altura', tipo: entero },
+      { nombre: 'derecha', tipo: ptr('Nodo') },
+      { nombre: 'izquierda', tipo: ptr('Nodo') },
+    ],
+  },
+  { nombre: 'Arbol', campos: [{ nombre: 'raiz', tipo: ptr('Nodo') }] },
+];
+
+/** Topic 9: Nodo.c and Arbol.c of the AVL project, with all their functions available. */
+export const CTX_AVL: Contexto = { structs: STRUCTS_AVL, tipoArbol: true, preludio: '\n' + funcionesDe([srcNodoAVL, srcArbolAVL]) };
 
 // ---------------------------------------------------------------- building trees
 
@@ -85,14 +112,15 @@ export function nodosArbol(m: Memoria, valores: number[]): Valor {
  * A tree with any shape (not only a search tree), written as «8(3(1,6),10(,14))»: a value,
  * and between brackets its left and right subtrees, either of them possibly empty.
  */
-export function nodosForma(m: Memoria, forma: string): Valor {
+export function nodosForma(m: Memoria, forma: string, structs = STRUCTS_ARBOL): Valor {
   let i = 0;
+  const conAltura = structs[0].campos.some((c) => c.nombre === 'altura');
   const s = forma.replace(/\s+/g, '');
   const leer = (): Valor => {
     const n = /^-?\d+/.exec(s.slice(i));
     if (!n) return NULO;
     i += n[0].length;
-    const o = nuevoObjeto(m, { structs: STRUCTS_ARBOL }, 'Nodo', true);
+    const o = nuevoObjeto(m, { structs }, 'Nodo', true);
     o.campos.valor = int(Number(n[0]));
     o.campos.izquierda = NULO;
     o.campos.derecha = NULO;
@@ -105,6 +133,11 @@ export function nodosForma(m: Memoria, forma: string): Valor {
       if (s[i] !== ')') throw new Error(`Forma de árbol mal escrita: ${forma}`);
       i++;
     }
+    if (conAltura) {
+      // the height of the AVL project: an empty subtree measures -1, a leaf 0
+      const h = (v: Valor) => (v.k === 'ref' && v.r.k === 'obj' ? ((m.objetos[v.r.id].campos.altura as { v: number }).v ?? -1) : -1);
+      o.campos.altura = int(1 + Math.max(h(o.campos.izquierda as Valor), h(o.campos.derecha as Valor)));
+    }
     return ref(o.id);
   };
   const r = leer();
@@ -112,7 +145,7 @@ export function nodosForma(m: Memoria, forma: string): Valor {
   return r;
 }
 
-/** main with `Arbol *arbol` (as crearArbol and one insertar per value leave it) and `int valor`. */
+/** main with `Arbol *arbol`, as crearArbol and one insertar per value leave it. */
 export function construirArbol(valores: number[], conArbol = true): Memoria {
   const m = memoriaVacia();
   if (conArbol) {
@@ -120,6 +153,27 @@ export function construirArbol(valores: number[], conArbol = true): Memoria {
     a.campos.raiz = nodosArbol(m, valores);
     m.marcos[0].vars.push({ nombre: 'arbol', tipo: ptr('Arbol'), valor: ref(a.id) });
   } else m.marcos[0].vars.push({ nombre: 'arbol', tipo: ptr('Arbol'), valor: { k: 'basura' } });
+  return m;
+}
+
+/** Runs the AVL insertar of the project once per value, so the tree is the one it really leaves. */
+function insertarAVL(m: Memoria, nombre: string, valores: number[]): Memoria {
+  if (!valores.length) return m;
+  const r = ejecutar(valores.map((v) => `insertar(${nombre}, ${v});`).join('\n'), CTX_AVL, m, { sinPasos: true, maxPasos: 50000 });
+  if (r.error) throw new Error(`No se pudo construir el AVL ${valores}: ${r.error.mensaje}`);
+  return r.memFinal;
+}
+
+/** main with the AVL `Arbol *arbol` after inserting the values, and `int valor` for minimo and maximo. */
+export function construirAVL(valores: number[], conArbol = true): Memoria {
+  let m = memoriaVacia();
+  if (conArbol) {
+    const a = nuevoObjeto(m, { structs: STRUCTS_AVL }, 'Arbol', true);
+    a.campos.raiz = NULO;
+    m.marcos[0].vars.push({ nombre: 'arbol', tipo: ptr('Arbol'), valor: ref(a.id) });
+    m = insertarAVL(m, 'arbol', valores);
+  } else m.marcos[0].vars.push({ nombre: 'arbol', tipo: ptr('Arbol'), valor: { k: 'basura' } });
+  m.marcos[0].vars.push({ nombre: 'valor', tipo: entero, valor: int(0) });
   return m;
 }
 
@@ -174,13 +228,25 @@ export interface OpArbol {
 }
 
 export interface TipoArbol {
-  id: 'arbol-binario' | 'abb';
+  id: 'arbol-binario' | 'abb' | 'avl';
   nombre: string;
   corto: string;
   resumen: string[];
   ejemplo: number[];
   operaciones: OpArbol[];
+  ctx: Contexto;
+  /** Nodo.c and Arbol.c of its project. */
+  srcs: string[];
+  /** Where the code comes from, as the page says it. */
+  archivo: string;
+  /** How the starting tree is built from the values typed. */
+  construir: (valores: number[], conArbol?: boolean) => Memoria;
+  ayuda: string;
+  /** Value typed by default for the operations that take one. */
+  valor: number;
 }
+
+const BINARIO = { ctx: CTX_ARBOL, srcs: [srcNodo, srcArbol], archivo: 'Arbol.c', construir: construirArbol, ayuda: 'Se insertan en este orden, como en un ABB' };
 
 const op = (fn: string, titulo: string, descripcion: string, grupo: string, llamada: OpArbol['llamada'], extra: Partial<OpArbol> = {}): OpArbol => ({
   fn,
@@ -204,6 +270,8 @@ export const ARBOLES: TipoArbol[] = [
       'Recorrerlo es visitar la raíz y sus dos subárboles: en **preorden** la raíz va primero, en **inorden** en medio y en **postorden** al final.',
     ],
     ejemplo: [8, 3, 10, 1, 6, 14, 4],
+    ...BINARIO,
+    valor: 6,
     operaciones: [
       op('preOrden', 'Recorrido en preorden', 'Escribe la raíz, después todo el subárbol izquierdo y después todo el derecho.', 'Recorridos', () => 'preOrden(arbol->raiz)'),
       op('inOrden', 'Recorrido en inorden', 'Escribe el subárbol izquierdo, la raíz y el derecho: en un ABB sale ordenado.', 'Recorridos', () => 'inOrden(arbol->raiz)'),
@@ -224,6 +292,8 @@ export const ARBOLES: TipoArbol[] = [
       'Su recorrido en **inorden** sale ordenado de menor a mayor.',
     ],
     ejemplo: [8, 3, 10, 1, 6, 14, 4],
+    ...BINARIO,
+    valor: 5,
     operaciones: [
       op('buscar', 'Buscar', 'Baja desde la raíz: a la izquierda si el valor es menor, a la derecha si es mayor. Devuelve 1 si lo encuentra.', 'Búsqueda', (v) => `buscar(arbol->raiz, ${v})`, { args: ['valor'] }),
       op('minimo', 'Mínimo', 'Baja siempre por la izquierda hasta el nodo que no tiene hijo izquierdo.', 'Búsqueda', () => 'minimo(arbol->raiz)'),
@@ -239,25 +309,60 @@ export const ARBOLES: TipoArbol[] = [
       op('crearArbol', 'Crear el árbol', 'Reserva el struct con malloc y deja la raíz a NULL.', 'Crear y liberar', () => 'arbol = crearArbol()', { crea: true }),
     ],
   },
+  {
+    id: 'avl',
+    nombre: 'Árbol AVL',
+    corto: 'AVL',
+    resumen: [
+      'Es un ABB que **no se deja desequilibrar**: en cada nodo, las alturas de sus dos subárboles se diferencian como mucho en 1. Así su altura es siempre O(log n) y buscar, insertar y eliminar cuestan O(log n).',
+      'Cada nodo guarda su `altura` (el vacío mide -1 y una hoja 0). El **factor de equilibrio** es `altura(izquierda) - altura(derecha)`: vale -1, 0 o 1, y si llega a 2 o -2 hay que **rotar**.',
+      'Se inserta y se elimina como en un ABB y, al volver de la recursión, `reequilibrar` actualiza la altura de cada nodo del camino y lo rota si hace falta: rotación **simple** si el lado que pesa tira hacia fuera (izq-izq, der-der) y **doble** si tira hacia dentro (izq-der, der-izq).',
+    ],
+    ejemplo: [50, 30, 70, 20, 40, 10],
+    ctx: CTX_AVL,
+    srcs: [srcNodoAVL, srcArbolAVL],
+    archivo: 'Arbol.c del AVL',
+    construir: construirAVL,
+    ayuda: 'Se insertan en este orden con el insertar del AVL, que ya va reequilibrando',
+    valor: 5,
+    operaciones: [
+      op('insertar', 'Insertar', 'Inserta como en un ABB y, al volver de cada llamada, reequilibrar actualiza la altura del nodo y lo rota si su factor de equilibrio llega a 2 o -2.', 'Insertar y eliminar', (v) => `insertar(arbol, ${v})`, {
+        args: ['valor'],
+        visibles: ['rotarDerecha', 'rotarIzquierda', 'reequilibrar', 'insertarNodo', 'insertar'],
+      }),
+      op('eliminar', 'Eliminar', 'Elimina como en un ABB (hoja, un hijo o el sucesor) y reequilibra en cada nivel del camino de vuelta: al eliminar puede hacer falta más de una rotación.', 'Insertar y eliminar', (v) => `eliminar(arbol, ${v})`, {
+        args: ['valor'],
+        visibles: ['rotarDerecha', 'rotarIzquierda', 'reequilibrar', 'eliminarNodo', 'eliminar'],
+      }),
+      op('rotarDerecha', 'Rotar la raíz a la derecha', 'Sube el hijo izquierdo: el subárbol de en medio cambia de padre y se actualizan las dos alturas. Aquí se hace a mano sobre la raíz, aunque no haga falta, para ver cómo se mueve todo.', 'Rotaciones', () => 'arbol->raiz = rotarDerecha(arbol->raiz)'),
+      op('rotarIzquierda', 'Rotar la raíz a la izquierda', 'Sube el hijo derecho: es la rotación simétrica.', 'Rotaciones', () => 'arbol->raiz = rotarIzquierda(arbol->raiz)'),
+      op('buscar', 'Buscar', 'Como en un ABB: un solo camino desde la raíz, que en un AVL es corto.', 'Consultas', (v) => `buscar(arbol, ${v})`, { args: ['valor'], visibles: ['buscarNodo', 'buscar'] }),
+      op('minimo', 'Mínimo', 'Baja siempre por la izquierda y deja el valor en *valor.', 'Consultas', () => 'minimo(arbol, &valor)', { visibles: ['minimoNodo', 'minimo'] }),
+      op('altura', 'Altura', 'Ya no hay que recorrer el árbol: la altura se lee de la raíz.', 'Consultas', () => 'altura(arbol)'),
+      op('esAVL', '¿Es AVL?', 'Recorre todo el árbol comprobando el orden, las alturas guardadas y que ningún factor de equilibrio pase de 1.', 'Consultas', () => 'esAVL(arbol)', { visibles: ['comprobar', 'esAVL'] }),
+      op('inOrden', 'Recorrido en inorden', 'Como en cualquier ABB, sale ordenado.', 'Consultas', () => 'inOrden(arbol)', { visibles: ['inOrdenNodo', 'inOrden'] }),
+      op('liberarArbol', 'Liberar el árbol', 'Libera los nodos en postorden y después el struct.', 'Crear y liberar', () => 'liberarArbol(arbol)', { visibles: ['liberarNodos', 'liberarArbol'] }),
+    ],
+  },
 ];
 
 export const buscarArbol = (id: string) => ARBOLES.find((t) => t.id === id);
 
 /** The visible code of an operation (its functions, in the file's order) and the rest as preludio. */
-export function codigoOp(o: OpArbol): { visible: string; preludio: string } {
-  const todas = [...archivo(srcNodo).funciones.values(), ...archivo(srcArbol).funciones.values()];
+export function codigoOp(t: TipoArbol, o: OpArbol): { visible: string; preludio: string } {
+  const todas = t.srcs.flatMap((s) => [...archivo(s).funciones.values()]);
   const visible = todas
     .filter((f) => o.visibles.includes(f.nombre))
     .map((f) => f.texto)
     .join('\n\n');
-  return { visible: visible + '\n', preludio: '\n' + funcionesArbol(o.visibles) };
+  return { visible: visible + '\n', preludio: '\n' + funcionesDe(t.srcs, o.visibles) };
 }
 
-export function ejecutarOpArbol(o: OpArbol, valores: number[], valor: number): Resultado & { codigo: string; llamada: string; inicial: Memoria } {
-  const { visible, preludio } = codigoOp(o);
+export function ejecutarOpArbol(t: TipoArbol, o: OpArbol, valores: number[], valor: number): Resultado & { codigo: string; llamada: string; inicial: Memoria } {
+  const { visible, preludio } = codigoOp(t, o);
   const llamada = o.llamada(valor);
-  const inicial = construirArbol(valores, !o.crea);
-  const r = ejecutar(visible, { ...CTX_ARBOL, preludio }, inicial, { llamada, maxPasos: 6000 });
+  const inicial = t.construir(valores, !o.crea);
+  const r = ejecutar(visible, { ...t.ctx, preludio }, inicial, { llamada, maxPasos: 20000 });
   return { ...r, codigo: visible, llamada, inicial };
 }
 
@@ -286,3 +391,22 @@ export const raizForma =
   (nombre: string, forma: string): Ctor =>
   (m) =>
     declarar(m, nombre, 'Nodo', forma ? nodosForma(m, forma) : NULO);
+
+/** `Arbol *nombre`: the AVL that the project's insertar leaves with those values. */
+export const arbolAVL =
+  (nombre: string, valores: number[]): Ctor =>
+  (m) => {
+    const a = nuevoObjeto(m, { structs: STRUCTS_AVL }, 'Arbol', true);
+    a.campos.raiz = NULO;
+    declarar(m, nombre, 'Arbol', ref(a.id));
+    Object.assign(m, insertarAVL(m, nombre, valores));
+  };
+
+/** `Nodo *nombre` pointing to an AVL node tree of any shape (balanced or not), with the right heights. */
+export const raizFormaAVL =
+  (nombre: string, forma: string, alturaRaiz?: number): Ctor =>
+  (m) => {
+    const r = forma ? nodosForma(m, forma, STRUCTS_AVL) : NULO;
+    if (alturaRaiz !== undefined && r.k === 'ref' && r.r.k === 'obj') m.objetos[r.r.id].campos.altura = int(alturaRaiz);
+    declarar(m, nombre, 'Nodo', r);
+  };

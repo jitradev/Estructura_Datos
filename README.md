@@ -12,7 +12,7 @@ La portada (`#/`) es un menú con tres partes: **Ejercicios** (los temas, en `#/
 | 3 · Pilas | 12 | 14 | 20 | 12 |
 | 4 · Colas | 24 | 26 | 36 | 20 |
 | 6 · Tablas hash | 2 | 4 | 5 | 3 |
-| 8-9 · Árboles binarios y ABB | 5 | 15 | 9 | 8 |
+| 8-9 · Árboles binarios, ABB y AVL | 9 | 22 | 13 | 11 |
 | 10-11 · Grafos | 6 | 28 | 11 | 8 |
 
 El tema 1 (Tipos Abstractos de Datos) tiene 10 de **Especifica el TAD**: Fracción, Conjunto y Complejo de clase, y Contador, Fecha, Vector2D, Bolsa, Agenda, BarraVida y Temporizador de la tanda de práctica y el cuadernillo.
@@ -85,7 +85,8 @@ El tema 8 (árboles binarios) y el 9 (árboles binarios de búsqueda) van en una
 - El intérprete entiende ahora cadenas y `printf`/`puts` con `%d`, `%c` y `%%`: lo escrito queda en `memoria.salida`, se ve debajo del dibujo y se corrige comparando solo los números. Las misteriosas pueden preguntar `responder: ['salida']` («¿Qué escribe?»).
 - `src/arboles/DibujoArbol.tsx` dibuja el árbol con las columnas en inorden (un ABB se lee ordenado de izquierda a derecha), las variables que apuntan a nodos como etiquetas encima y las llamadas recursivas en curso arriba, con sus nodos sombreados. Lo usan Visualizar (`#/ver/arbol-binario`, `#/ver/abb`), el Laboratorio (`#/lab/arboles`) y los ejercicios con `ctx.tipoArbol`.
 - En los ejercicios los árboles se escriben `8(3(1,6),10(,14))`: `raizForma('raiz', ...)` construye uno con cualquier forma, `raizABB` y `arbolABB` insertan los valores en orden. En las misteriosas se dibuja el árbol de cada caso.
-- Hay un tipo de fallo más, «Recursión mal planteada», que solo se ofrece en este tema.
+- Hay un tipo de fallo más, «Recursión mal planteada», que se ofrece en los árboles (y en los grafos), junto con «Pasos en mal orden».
+- **AVL** (`src/ejercicios/tema9AVL.ts`, 18 ejercicios con la etiqueta `AVL`, y `#/ver/avl`): usa `src/arboles/avl/`, copia sin cambios del proyecto `AVL` (el nodo guarda su `altura`, el vacío mide -1 y una hoja 0; `rotarDerecha`, `rotarIzquierda` y `reequilibrar` son `static` y están disponibles igual). `dibujar` y `mostrarArbol` no se cargan porque usan `%*s` y `%+d`. Debajo de cada nodo se dibujan su altura guardada y su factor de equilibrio, y el nodo se pone en rojo si llega a ±2. Los árboles AVL de partida se construyen ejecutando el `insertar` del proyecto (`construirAVL`, `arbolAVL`); `raizFormaAVL('raiz', '30(20(10,),)')` da cualquier forma, desequilibrada incluida, con sus alturas bien calculadas. Al corregir, las alturas cuentan: los mensajes escriben los nodos como `50[h=1]`.
 
 ## Grafos: temas 10 y 11 juntos
 

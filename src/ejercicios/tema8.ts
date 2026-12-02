@@ -8,6 +8,7 @@ import { puntero } from '../memoria/construir';
 import { c } from './sangrado';
 import { porTipo } from './orden';
 import { EjCodigo, Tema } from './tipos';
+import { EJERCICIOS_AVL } from './tema9AVL';
 
 const ctx = CTX_ARBOL;
 /** The search tree of the examples: 8(3(1,6(4,7)),10(,14(13,))). */
@@ -1028,8 +1029,8 @@ const ejercicios: (EjCodigo & { estructura: string })[] = [
 
 export const tema8: Tema = {
   id: '8-9',
-  titulo: 'Árboles binarios y ABB',
+  titulo: 'Árboles binarios, ABB y AVL',
   resumen:
-    'Los temas 8 y 9 juntos: árboles binarios (recorridos en preorden, inorden y postorden, y recursión sobre los dos subárboles) y árboles binarios de búsqueda (buscar, insertar y eliminar). Los structs y las funciones de Nodo.c y Arbol.c del proyecto Arboles.',
-  ejercicios: porTipo(ejercicios, (e) => e.estructura ?? BIN),
+    'Los temas 8 y 9 juntos: árboles binarios (recorridos en preorden, inorden y postorden, y recursión sobre los dos subárboles) árboles binarios de búsqueda (buscar, insertar y eliminar) y árboles AVL (altura, factor de equilibrio y rotaciones). Los structs y las funciones de los proyectos Arboles y AVL.',
+  ejercicios: porTipo([...ejercicios, ...EJERCICIOS_AVL], (e) => e.estructura ?? BIN),
 };

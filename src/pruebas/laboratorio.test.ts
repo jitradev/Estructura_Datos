@@ -4,7 +4,7 @@ import { MESAS } from '../vistas/mesas';
 
 describe('Laboratorio structures', () => {
   it('has every list, stack and queue, the sorting tables of topic 7, the trees and the graphs', () => {
-    expect(MESAS.length).toBe(25);
+    expect(MESAS.length).toBe(26);
   });
 
   it.each(MESAS.map((m) => [m.nombre, m]))('%s starts empty and runs its example', (_, m) => {

@@ -19,7 +19,7 @@ import { GrupoVer } from './SelectorTipo';
 import { DibujoVector } from '../dibujo/DibujoVector';
 import { construir, CTX_VECTOR, entero, vector } from '../memoria/construir';
 import { AlgId, ALGORITMOS } from '../ordenacion/pasos';
-import { construirArbol, CTX_ARBOL, srcArbol, srcNodo } from '../arboles/catalogo';
+import { construirArbol, construirAVL, CTX_ARBOL, CTX_AVL, srcArbol, srcArbolAVL, srcNodo, srcNodoAVL } from '../arboles/catalogo';
 import { DibujoArbol } from '../arboles/DibujoArbol';
 import { ctxGrafo, Familia, Grafo, GRAFOS, listaAdy, matriz, srcDijkstra, srcFloyd, srcLista, srcMatriz } from '../grafos/catalogo';
 import { DibujoGrafo } from '../grafos/DibujoGrafo';
@@ -36,7 +36,7 @@ export interface MesaLab {
   resumen: string;
   ctx: Contexto; // with every function of the project as preludio
   inicial: () => Memoria;
-  dibujar: (mem: Memoria, prev?: Memoria, mini?: boolean) => ReactNode;
+  dibujar: (mem: Memoria, prev?: Memoria, mini?: boolean, historia?: Memoria[]) => ReactNode;
   /** Headers of the functions that can be called. */
   funciones: string[];
   ejemplo: string;
@@ -189,7 +189,7 @@ int pos = busquedaBinaria(v, n, 4);
 const arboles: MesaLab[] = (() => {
   const { preludio, cabeceras } = funcionesDe([srcNodo, srcArbol]);
   const ctx = { ...CTX_ARBOL, preludio };
-  const dibujar: MesaLab['dibujar'] = (mem, prev, mini) => <DibujoArbol mem={mem} prev={prev} compacto={mini} />;
+  const dibujar: MesaLab['dibujar'] = (mem, prev, mini, historia) => <DibujoArbol mem={mem} prev={prev} compacto={mini} historia={historia} />;
   const EJEMPLO = [8, 3, 10, 1, 6, 14, 4];
   return [
     {
@@ -223,6 +223,24 @@ int total = sumar(arbol->raiz);
 eliminar(arbol, 3);
 `,
     },
+    (() => {
+      const avl = funcionesDe([srcNodoAVL, srcArbolAVL]);
+      const fns = avl.cabeceras.filter((c) => !/\b(dibujar|mostrarArbol)\s*\(/.test(c));
+      return {
+        id: 'avl',
+        grupo: 'arboles' as const,
+        nombre: 'Árbol AVL',
+        corto: 'AVL',
+        resumen:
+          'Empiezas con un AVL creado y vacío, con las funciones del proyecto AVL: `insertar` y `eliminar` ya reequilibran. Mete los valores en orden y mira cómo rota: debajo de cada nodo salen su altura (`h`) y su factor de equilibrio (`fe`).',
+        // the print functions that use %*s and %+d are left out of CTX_AVL
+        ctx: CTX_AVL,
+        inicial: () => construirAVL([]),
+        dibujar,
+        funciones: fns,
+        ejemplo: [10, 20, 30, 40, 50, 25].map((v) => `insertar(arbol, ${v});\n`).join('') + 'int ok = esAVL(arbol);\n',
+      };
+    })(),
   ];
 })();
 

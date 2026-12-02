@@ -151,7 +151,7 @@ function Mesa({ m }: { m: MesaLab }) {
           <div className="panel-cab">
             <h2>Memoria</h2>
           </div>
-          <Reproductor pasos={res?.pasos ?? null} rep={rep} ctx={m.ctx} memInicial={memInicial} dibujar={(mem, prev) => m.dibujar(mem, prev)} />
+          <Reproductor pasos={res?.pasos ?? null} rep={rep} ctx={m.ctx} memInicial={memInicial} dibujar={(mem, prev, historia) => m.dibujar(mem, prev, false, historia)} />
           {res?.error && (
             <div className="caja-error" role="alert">
               <strong>{res.error.linea > 0 ? `Línea ${res.error.linea}: ` : ''}</strong>

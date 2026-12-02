@@ -162,7 +162,9 @@ function forma(m: Memoria, v: Valor, vistos = new Set<number>()): string {
   if (vistos.has(o.id)) return '(vuelve a un nodo ya visto)';
   vistos.add(o.id);
   const d = o.campos.valor as Valor;
-  const t = (d?.k === 'int' ? String(d.v) : '?') + (o.liberado ? ' (liberado)' : '');
+  // the AVL node keeps its height: it is part of what has to be right
+  const h = o.campos.altura as Valor | undefined;
+  const t = (d?.k === 'int' ? String(d.v) : '?') + (h ? `[h=${h.k === 'int' ? h.v : '?'}]` : '') + (o.liberado ? ' (liberado)' : '');
   if (o.liberado) return t;
   const i = o.campos.izquierda as Valor;
   const r = o.campos.derecha as Valor;

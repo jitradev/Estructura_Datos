@@ -13,7 +13,7 @@ La portada (`#/`) es un menú con tres partes: **Ejercicios** (los temas, en `#/
 | 4 · Colas | 24 | 26 | 36 | 20 |
 | 6 · Tablas hash | 2 | 4 | 5 | 3 |
 | 8-9 · Árboles binarios, ABB y AVL | 9 | 22 | 13 | 11 |
-| 10-11 · Grafos | 6 | 28 | 11 | 8 |
+| 10-11 · Grafos | 5 | 28 | 11 | 8 |
 
 El tema 1 (Tipos Abstractos de Datos) tiene 10 de **Especifica el TAD**: Fracción, Conjunto y Complejo de clase, y Contador, Fecha, Vector2D, Bolsa, Agenda, BarraVida y Temporizador de la tanda de práctica y el cuadernillo.
 
@@ -90,7 +90,9 @@ El tema 8 (árboles binarios) y el 9 (árboles binarios de búsqueda) van en una
 
 ## Grafos: temas 10 y 11 juntos
 
-El tema 10 (grafos) y el 11 (algoritmos con grafos) van en una sola sección, `10-11` (`src/ejercicios/tema10.ts`, 53 ejercicios con la etiqueta `Matriz`, `Listas`, `Recorridos`, `Dijkstra` o `Floyd`). El código es el de los proyectos, tal cual: `grafo_matriz.c` y `grafo_lista.c` del tema 10 (con `bfs`, `dfs` y `dfsDesde`) y `dijkstra.c` y `floyd.c` del tema 11, copiados en `src/grafos/c/`. Muchos ejercicios vienen de las tandas (`grado`, `esSimetrica`, `vecinosComunes`, `gradoEntrada`, `alReves`, `alcanzables`, `aCuantosPasillos`, `salaMasLejana`, `idaYVuelta`, `puntoDeEncuentro`, `matrizDeAlcance`, `cicloNegativo`...) y de los cuadernillos a papel (marcar al sacar, `quitarArista`, `costeCamino`, `dijkstraHasta`, Floyd con k por dentro, los misteriosos de grado impar y de parejas mutuas).
+El tema 10 (grafos) y el 11 (algoritmos con grafos) van en una sola sección, `10-11` (`src/ejercicios/tema10.ts`, 62 ejercicios con la etiqueta `Matriz`, `Listas`, `Recorridos`, `Dijkstra` o `Floyd`). El código es el de los proyectos, tal cual: `grafo_matriz.c` y `grafo_lista.c` del tema 10 (con `bfs`, `dfs` y `dfsDesde`) y `dijkstra.c` y `floyd.c` del tema 11, copiados en `src/grafos/c/`. Muchos ejercicios vienen de las tandas (`grado`, `esSimetrica`, `vecinosComunes`, `gradoEntrada`, `alReves`, `alcanzables`, `aCuantosPasillos`, `salaMasLejana`, `idaYVuelta`, `puntoDeEncuentro`, `matrizDeAlcance`, `cicloNegativo`...) y de los cuadernillos a papel (marcar al sacar, `quitarArista`, `costeCamino`, `dijkstraHasta`, Floyd con k por dentro, los misteriosos de grado impar y de parejas mutuas).
+
+Además, las diez trazas del cuadernillo a papel del tema 11 son ejercicios de **Haz la traza** (tipo `trazaGrafo`, vista `src/vistas/tipos/TrazaGrafo.tsx`): cinco de Dijkstra, donde se rellena una fila por iteración con el vértice visitado y cada celda como `8←D`, y cinco de Floyd, con una matriz por cada k. Algunas piden además cuántas relajaciones empatan, la matriz `pred` final o un camino y su coste. Cada ejercicio lleva sus `nombres` de vértices, las `aristas` y las posiciones del dibujo. La solución la simula `src/ejercicios/trazaGrafo.ts` con los mismos bucles que `dijkstra.c` y `floyd.c`, y `src/pruebas/trazaGrafo.test.ts` comprueba que coincide con las soluciones del cuadernillo.
 
 - Los vértices son números (0 = A) y se dibujan con su letra. `N`, `INF` (9999) y las letras `A`, `B`, `C`... son constantes, como el `enum` de los main. En las listas, `g` es un `ListaAdy *` (en el proyecto main tiene `ListaAdy g;` y pasa `&g`).
 - El intérprete entiende ahora arrays de dos dimensiones (`int adj[N][N]`, como parámetro o local, con `{{0}}` o `{{0, 3, 1}, ...}`), con errores de fila y de columna fuera de rango, y el ancho en `printf` (`%2d`). Al corregir lo que escribe printf cuentan los números y, en grafos, las letras de los vértices.

@@ -9,7 +9,7 @@ import { conAristas, ctxGrafo, dijkstraTS, floydTS, Grafo, GRAFOS, listaAdy, mat
 import { entero } from '../memoria/construir';
 import { c } from './sangrado';
 import { porTipo } from './orden';
-import { EjCodigo, Tema } from './tipos';
+import { EjCodigo, EjTrazaGrafo, Tema } from './tipos';
 
 const MATRIZ = 'Matriz';
 const LISTAS = 'Listas';
@@ -148,24 +148,6 @@ const ejercicios: (EjCodigo & { estructura: string })[] = [
       while (p->sig != NULL)
           p = p->sig;
       x = p->vertice;`),
-  },
-  {
-    id: '10-06',
-    tipo: 'programar',
-    estructura: FLOYD,
-    titulo: 'Una vuelta de Floyd a mano',
-    enunciado: '`dist` es la matriz de partida de Floyd del ejercicio 5 del cuadernillo (cuatro vértices, dirigido). Haz **solo** la vuelta de **k = C**: para cada pareja (i, j), si pasar por C es más barato, cambia `dist[i][j]`. Sin llamar a `floyd`.',
-    pistas: ['Dos bucles, i y j, con k fijo en C.', 'Antes de sumar, mira que ninguno de los dos tramos sea INF.'],
-    alResolver: 'Solo cambia `dist[B][D]`: de ∞ a 2 + 1 = 3, por B → C → D.',
-    ctx: ctxP(F4),
-    casos: [{ nombre: 'Floyd del cuadernillo, partida', inicial: [matrizDist('dist', F4)] }],
-    observar: ['dist'],
-    prohibidos: ['floyd()'],
-    solucion: c(`
-      for (int i = 0; i < N; i++)
-          for (int j = 0; j < N; j++)
-              if (dist[i][C] < INF && dist[C][j] < INF && dist[i][C] + dist[C][j] < dist[i][j])
-                  dist[i][j] = dist[i][C] + dist[C][j];`),
   },
 
   // ------------------------------------------------------------------ escribe la función: matriz
@@ -814,7 +796,7 @@ const ejercicios: (EjCodigo & { estructura: string })[] = [
     estructura: DIJKSTRA,
     titulo: 'Escribe costeCamino',
     enunciado:
-      'Completa `costeCamino`: el coste de recorrer en orden los `n` vértices de `camino` sobre la matriz de Dijkstra (0 = sin arista), o −1 si algún tramo no existe. Ejercicio 9 del cuadernillo del tema 11.',
+      'Completa `costeCamino`: el coste de recorrer en orden los `n` vértices de `camino` sobre la matriz de Dijkstra (0 = sin arista), o −1 si algún tramo no existe.',
     pistas: ['Cada tramo va de `camino[k]` a `camino[k + 1]`.', 'Con un solo vértice el coste es 0.'],
     ctx: ctxP(PESOS),
     casos: [
@@ -844,7 +826,7 @@ const ejercicios: (EjCodigo & { estructura: string })[] = [
     estructura: DIJKSTRA,
     titulo: 'Dijkstra que para a tiempo',
     enunciado:
-      'Si solo interesa la distancia a un destino, Dijkstra puede parar antes. Escribe `dijkstraHasta` a partir del código de clase (sin llamar a `dijkstra`): devuelve el coste mínimo de `org` a `dst`, o INF si no se llega. Ejercicio 10 del cuadernillo del tema 11.',
+      'Si solo interesa la distancia a un destino, Dijkstra puede parar antes. Escribe `dijkstraHasta` a partir del código de clase (sin llamar a `dijkstra`): devuelve el coste mínimo de `org` a `dst`, o INF si no se llega.',
     pistas: ['Se para cuando `dst` se **visita**, no cuando recibe distancia por primera vez: hasta que se visita aún puede bajar.', 'Si el mínimo no visitado está a INF, ya no queda nadie alcanzable.'],
     ctx: ctxP(PESOS),
     casos: [
@@ -889,7 +871,7 @@ const ejercicios: (EjCodigo & { estructura: string })[] = [
     pistas: ['Tres bucles, y **k por fuera**.', 'Antes de sumar, comprueba que ninguno de los dos tramos es INF.', 'El anterior a j en el camino nuevo es el anterior a j en el camino de k a j: `pred[k][j]`.'],
     ctx: ctxP(F4),
     casos: [
-      { nombre: `Cuadernillo: ${nombre(F4)}`, inicial: [matrizDist('dist', F4), matrizPred('pred', F4)], llamada: 'floyd(dist, pred)' },
+      { nombre: `Cuatro vértices: ${nombre(F4)}`, inicial: [matrizDist('dist', F4), matrizPred('pred', F4)], llamada: 'floyd(dist, pred)' },
       { nombre: `Sin D→A: ${nombre(F4_SIN_DA)}`, inicial: [matrizDist('dist', F4_SIN_DA), matrizPred('pred', F4_SIN_DA)], llamada: 'floyd(dist, pred)' },
     ],
     observar: ['dist', 'pred'],
@@ -986,7 +968,7 @@ const ejercicios: (EjCodigo & { estructura: string })[] = [
     pistas: ['Monta la matriz de partida de floyd a partir de g: 0 en la diagonal, el peso si hay pasillo e INF si no.', 'Después compara cada pasillo con la distancia mínima.'],
     ctx: ctxP(F4),
     casos: [
-      { nombre: `Cuadernillo: ${nombre(F4)}`, inicial: [matriz('g', F4, true)], llamada: 'pasillosQueNoCompensan(g)' },
+      { nombre: `Cuatro vértices: ${nombre(F4)}`, inicial: [matriz('g', F4, true)], llamada: 'pasillosQueNoCompensan(g)' },
       { nombre: 'A→B 1, B→C 1, A→C 5, C→D 2', inicial: [matriz('g', { ...conAristas(F4, 'A->B 1, B->C 1, A->C 5, C->D 2') }, true)], llamada: 'pasillosQueNoCompensan(g)' },
     ],
     observar: ['g'],
@@ -1351,11 +1333,11 @@ const ejercicios: (EjCodigo & { estructura: string })[] = [
     tipo: 'fallo',
     estructura: FLOYD,
     titulo: '¿Por qué k va por fuera?',
-    enunciado: 'En este Floyd el bucle de k va **por dentro**. Ejercicio 7 del cuadernillo del tema 11.',
+    enunciado: 'En este Floyd el bucle de k va **por dentro**.',
     ctx: ctxP(F4),
     casos: [
       { nombre: `El del deck: ${nombre(F3)}`, inicial: [matrizDist('dist', { ...F3, n: 4 }), matrizPred('pred', { ...F3, n: 4 })], llamada: 'floyd(dist, pred)' },
-      { nombre: `Cuadernillo: ${nombre(F4)}`, inicial: [matrizDist('dist', F4), matrizPred('pred', F4)], llamada: 'floyd(dist, pred)' },
+      { nombre: `Cuatro vértices: ${nombre(F4)}`, inicial: [matrizDist('dist', F4), matrizPred('pred', F4)], llamada: 'floyd(dist, pred)' },
     ],
     observar: ['dist', 'pred'],
     codigo: c(`
@@ -1656,10 +1638,10 @@ const ejercicios: (EjCodigo & { estructura: string })[] = [
     tipo: 'misterio',
     estructura: FLOYD,
     titulo: '¿Qué cuenta después de Floyd?',
-    enunciado: '`dist` es lo que deja `floyd`. Predice qué devuelve y di qué cuenta. Ejercicio 8 del cuadernillo del tema 11.',
+    enunciado: '`dist` es lo que deja `floyd`. Predice qué devuelve y di qué cuenta.',
     ctx: ctxP({ ...F4, aristas: [] }),
     casos: [
-      { nombre: `Cuadernillo: ${nombre(F4)}`, inicial: [matrizValores('dist', floydTS(F4))], llamada: 'misterio(dist)' },
+      { nombre: `Cuatro vértices: ${nombre(F4)}`, inicial: [matrizValores('dist', floydTS(F4))], llamada: 'misterio(dist)' },
       { nombre: 'Sin el arco D→A', inicial: [matrizValores('dist', floydTS(F4_SIN_DA))], llamada: 'misterio(dist)' },
     ],
     observar: ['dist'],
@@ -1675,7 +1657,155 @@ const ejercicios: (EjCodigo & { estructura: string })[] = [
       }`),
     opciones: ['Cuenta las parejas de vértices que se comunican en los dos sentidos.', 'Cuenta los arcos.', 'Cuenta las parejas que no se comunican.', 'Cuenta los caminos mínimos que pasan por un intermedio.'],
     correcta: 0,
-    explicacion: 'Con el del cuadernillo todos llegan a todos: las seis parejas. Sin D→A, D se queda sin salidas y C solo llega a D: la única pareja que se comunica en los dos sentidos es A–B (por el arco B→A).',
+    explicacion: 'Con el de cuatro vértices todos llegan a todos: las seis parejas. Sin D→A, D se queda sin salidas y C solo llega a D: la única pareja que se comunica en los dos sentidos es A–B (por el arco B→A).',
+  },
+];
+
+// ---------------------------------------------------------------- traces of the topic 11 paper booklet
+
+const ENUN_DIJ = 'Una fila por iteración: qué vértice se visita y, en cada celda, la distancia y su predecesor.';
+const ENUN_FLOYD = 'Una matriz por cada k, fijándote en lo que cambia.';
+
+const TRAZAS: EjTrazaGrafo[] = [
+  {
+    id: '11-T1',
+    tipo: 'trazaGrafo',
+    estructura: DIJKSTRA,
+    titulo: 'Dijkstra con cinco vértices',
+    enunciado: `Aplica Dijkstra desde A sobre este grafo **no dirigido**. ${ENUN_DIJ}`,
+    alg: 'dijkstra',
+    nombres: 'ABCDE',
+    aristas: 'A-B 4, A-C 1, B-C 2, B-D 5, B-E 6, C-E 8, D-E 2',
+    pos: [[0, 1], [1, 0], [1, 2], [2, 0], [2, 2]],
+    origen: 'A',
+    pistas: ['Empieza por A, que tiene distancia 0. Después visita siempre el no visitado con menor distancia.', 'B no se queda en 4: mira lo que cuesta llegar pasando por C.'],
+    explicacion: 'Orden de visita A, C, B, D, E. B baja de 4 a 3 (A–C–B). E empata al visitar B (3 + 6 = 9, el mismo 9 que traía por C) y se queda con 9←C: un empate no cambia el predecesor. El B es el que más falla: la arista A–B cuesta 4, pero A–C–B cuesta 3.',
+  },
+  {
+    id: '11-T2',
+    tipo: 'trazaGrafo',
+    estructura: DIJKSTRA,
+    titulo: 'Dijkstra con seis vértices',
+    enunciado: `Aplica Dijkstra desde A sobre este grafo **no dirigido**. ${ENUN_DIJ} Después, con la última fila, escribe el camino de A a F y su coste.`,
+    alg: 'dijkstra',
+    nombres: 'ABCDEF',
+    aristas: 'A-B 7, A-C 2, B-C 3, B-D 2, C-D 9, C-E 6, D-E 1, D-F 5, E-F 4',
+    pos: [[0, 1], [1, 0], [1, 2], [2, 0], [2, 2], [3, 1]],
+    origen: 'A',
+    camino: ['A', 'F'],
+    pistas: ['D se escribe primero desde C, pero no se queda ahí.', 'Para el camino, lee pred hacia atrás desde F: F←?, y así hasta llegar a A.'],
+    explicacion: 'Bajan después de escritos B (7 → 5) y D (11 → 7). E y F empatan una vez cada uno y no cambian. Camino de A a F, leyendo pred hacia atrás (F←D, D←B, B←C, C←A): A-C-B-D-F, coste 2 + 3 + 2 + 5 = 12. D se escribe primero con 11 por la arista C–D (9) y baja a 7 por B: la arista directa no era la buena.',
+  },
+  {
+    id: '11-T3',
+    tipo: 'trazaGrafo',
+    estructura: DIJKSTRA,
+    titulo: 'Dijkstra dirigido, y uno al que no se llega',
+    enunciado: `Aplica Dijkstra desde S sobre este grafo **dirigido**, tal cual el código de clase. ${ENUN_DIJ} ¿Qué le pasa a D?`,
+    alg: 'dijkstra',
+    nombres: 'SABCDT',
+    aristas: 'S->A 4, S->B 1, B->A 2, A->C 3, B->C 7, D->C 1, C->T 2, D->T 3',
+    pos: [[0, 1], [1, 0], [1, 2], [2, 0], [2, 2], [3, 1]],
+    origen: 'S',
+    pistas: ['En un grafo dirigido, al visitar u solo se miran las flechas que salen de u.', 'El código de clase da N vueltas: también visita al que se ha quedado en ∞.'],
+    explicacion: 'A baja de 4 a 3 (S→B→A) y C de 8 a 6 (S→B→A→C). A D no llega ninguna flecha, así que su distancia se queda en ∞: el código de clase lo visita el último, con ∞, y como ∞ + algo nunca mejora nada, no cambia ninguna celda. Fíjate en el sentido: D→C existe, pero C→D no.',
+  },
+  {
+    id: '11-T4',
+    tipo: 'trazaGrafo',
+    estructura: DIJKSTRA,
+    titulo: 'Dijkstra con siete vértices y empates',
+    enunciado: `Aplica Dijkstra desde A sobre este grafo **no dirigido**. ${ENUN_DIJ} Después di cuántas relajaciones empatan.`,
+    alg: 'dijkstra',
+    nombres: 'ABCDEFG',
+    aristas: 'A-B 2, A-C 5, B-C 3, B-D 6, C-D 4, C-E 4, D-E 1, D-F 3, E-G 5, F-G 2',
+    pos: [[0, 1], [1, 0], [1, 2], [2, 0], [2, 2], [3, 0], [3, 2]],
+    origen: 'A',
+    empates: true,
+    pistas: ['Una relajación solo cambia algo si sale estrictamente menor: si sale igual, se queda el predecesor que había.'],
+    explicacion: 'Dos empates: C al visitar B (2 + 3 = 5, lo mismo que la arista A–C) y E al visitar D (8 + 1 = 9, el mismo 9 que traía por C). En los dos se queda el predecesor que había. D, al visitar C, no empata: 5 + 4 = 9 es peor que el 8 que ya tenía. Solo G baja después de escrito: de 14 (por E) a 13 (por F). Con «≤» en vez de «<», C pasaría a 5←B y E a 9←D: las distancias serían las mismas, pero el árbol de caminos cambiaría.',
+  },
+  {
+    id: '11-T5',
+    tipo: 'trazaGrafo',
+    estructura: DIJKSTRA,
+    titulo: 'Dijkstra dirigido desde D',
+    enunciado: `Aplica Dijkstra desde D sobre este grafo **dirigido**. ${ENUN_DIJ} Después escribe el camino de D a G y su coste.`,
+    alg: 'dijkstra',
+    nombres: 'ABCDEFG',
+    aristas: 'D->A 3, D->B 8, A->B 4, A->C 9, B->C 2, B->E 6, C->E 2, C->F 1, F->G 2, E->G 7, G->C 1',
+    pos: [[1, 0], [1, 2], [2, 0], [0, 1], [2, 2], [3, 0], [3, 2]],
+    origen: 'D',
+    camino: ['D', 'G'],
+    pistas: ['El origen no es A: la columna D es la que empieza a 0.'],
+    explicacion: 'Bajan después de escritos B (8 → 7), C (12 → 9) y E (13 → 11). Camino de D a G: G←F, F←C, C←B, B←A, A←D, es decir D-A-B-C-F-G, coste 3 + 4 + 2 + 1 + 2 = 12. G→C no sirve de nada desde D, porque a G se llega después de C.',
+  },
+  {
+    id: '11-T6',
+    tipo: 'trazaGrafo',
+    estructura: FLOYD,
+    titulo: 'Floyd con tres vértices',
+    enunciado: `Aplica Floyd a este grafo **dirigido**. ${ENUN_FLOYD}`,
+    alg: 'floyd',
+    nombres: 'ABC',
+    aristas: 'A->B 4, A->C 6, B->C 1, C->A 2',
+    pos: [[0, 0], [1.6, 0], [0.8, 1.4]],
+    pistas: ['Con k fijo, dist[i][j] cambia si dist[i][k] + dist[k][j] es menor.', 'Con tres vértices, en cada k solo hay dos casillas que mirar: las que no están en la fila, la columna ni la diagonal.'],
+    explicacion: 'k = A: C→B 6; k = B: A→C 5; k = C: B→A 3. A→C baja de 6 a 5 pasando por B: la arista directa no era la buena.',
+  },
+  {
+    id: '11-T7',
+    tipo: 'trazaGrafo',
+    estructura: FLOYD,
+    titulo: 'Floyd con cuatro vértices',
+    enunciado: `Aplica Floyd a este grafo **dirigido**. ${ENUN_FLOYD}`,
+    alg: 'floyd',
+    nombres: 'ABCD',
+    aristas: 'A->B 3, A->D 7, B->A 8, B->C 2, C->D 1, D->A 2',
+    pos: [[0, 0], [1.6, 0], [1.6, 1.4], [0, 1.4]],
+    pistas: ['Comprueba cada cambio con la suma concreta: con k = A, B→D es 8 + 7.'],
+    explicacion: 'k = A: B→D 15, D→B 5; k = B: A→C 5, D→C 7; k = C: A→D 6, B→D 3; k = D: B→A 5, C→A 3, C→B 6. B→D baja dos veces: 15 con k = A (8 + 7) y 3 con k = C (2 + 1).',
+  },
+  {
+    id: '11-T8',
+    tipo: 'trazaGrafo',
+    estructura: FLOYD,
+    titulo: 'Floyd con cuatro vértices, no dirigido',
+    enunciado: `Aplica Floyd a este grafo **no dirigido**. ${ENUN_FLOYD} ¿Qué tienen de especial todas las matrices?`,
+    alg: 'floyd',
+    nombres: 'ABCD',
+    aristas: 'A-B 5, A-C 1, B-C 7, B-D 3, C-D 1',
+    pos: [[0, 0], [1.6, 0], [0, 1.4], [1.6, 1.4]],
+    pistas: ['Cada arista vale en los dos sentidos: lo que cambia en i→j cambia igual en j→i.'],
+    explicacion: 'k = A: B→C 6, C→B 6; k = B: A→D 8, D→A 8; k = C: A→D 2, D→A 2; k = D: B→C 4, C→B 4. Todas son simétricas: cada arista vale en los dos sentidos, así que cada cambio sale dos veces (i→j y j→i) y basta con calcular la mitad. B–C empieza en 7 y acaba en 4 (B-D-C), con dos bajadas: 6 con k = A y 4 con k = D.',
+  },
+  {
+    id: '11-T9',
+    tipo: 'trazaGrafo',
+    estructura: FLOYD,
+    titulo: 'Floyd con cinco vértices',
+    enunciado: `Aplica Floyd a este grafo **dirigido**. ${ENUN_FLOYD}`,
+    alg: 'floyd',
+    nombres: 'ABCDE',
+    aristas: 'A->B 2, B->C 3, B->E 6, C->D 4, D->B 2, D->E 1, E->A 5',
+    pos: [[0, 0.6], [1, 0], [2, 0.6], [1.6, 1.8], [0.4, 1.8]],
+    pistas: ['Con k = A solo puede cambiar la fila de quien llega a A.'],
+    explicacion: 'k = A: E→B 7; k = B: A→C 5, A→E 8, D→C 5, E→C 10; k = C: A→D 9, B→D 7, E→D 14; k = D: C→B 6, C→E 5; k = E: B→A 11, C→A 10, D→A 6. En k = A solo puede cambiar la fila de E, que es el único que llega a A.',
+  },
+  {
+    id: '11-T10',
+    tipo: 'trazaGrafo',
+    estructura: FLOYD,
+    titulo: 'Floyd con cinco vértices y los caminos',
+    enunciado: `Aplica Floyd a este grafo **dirigido**. ${ENUN_FLOYD} Después rellena la matriz \`pred\` final (\`pred[i][j]\` es el vértice anterior a j en el camino de i a j) y reconstruye con ella el camino de D a C.`,
+    alg: 'floyd',
+    nombres: 'ABCDE',
+    aristas: 'A->B 9, A->D 4, B->C 5, C->A 8, C->D 7, D->E 5, E->A 5',
+    pos: [[1, 0], [2, 0.7], [1.6, 1.8], [0.4, 1.8], [0, 0.7]],
+    pred: true,
+    camino: ['D', 'C'],
+    pistas: ['pred[i][j] empieza siendo i si hay arco i→j; cuando dist[i][j] cambia con k, pasa a ser pred[k][j].', 'Para el camino, lee siempre la fila de D: pred[D][C], luego pred[D][ese]... Nunca saltes a la fila del intermedio.'],
+    explicacion: 'Camino de D a C, leyendo siempre la fila de D: pred[D][C] = B, pred[D][B] = A, pred[D][A] = E, pred[D][E] = D. Es D-E-A-B-C, coste 5 + 5 + 9 + 5 = 24. Nunca se salta a la fila del intermedio.',
   },
 ];
 
@@ -1684,6 +1814,6 @@ export const tema10: Tema = {
   titulo: 'Grafos',
   resumen:
     'Los temas 10 y 11 juntos: la matriz y las listas de adyacencia, los recorridos en anchura y en profundidad, Dijkstra y Floyd. El código es el de grafo_matriz.c, grafo_lista.c, dijkstra.c y floyd.c, y muchos vienen de las tandas y los cuadernillos.',
-  ejercicios: porTipo(ejercicios, (e) => e.estructura ?? MATRIZ),
+  ejercicios: [...TRAZAS, ...porTipo(ejercicios, (e) => e.estructura ?? MATRIZ)],
   ordenEstructuras: [MATRIZ, LISTAS, RECORRIDOS, DIJKSTRA, FLOYD],
 };

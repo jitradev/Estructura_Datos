@@ -229,7 +229,40 @@ export interface EjTraza {
   explicacion: string;
 }
 
-export type Ejercicio = (EjCodigo | EjCoste | EjEspec | EjDispersion | EjTraza) & { estructura?: string };
+/**
+ * Topic 11: run Dijkstra (a row per visited vertex, each cell «dist←pred») or Floyd (a matrix
+ * after each k) by hand on a small graph, as in the paper booklet. The tables are simulated with
+ * the code of class (src/ejercicios/trazaGrafo.ts).
+ */
+export interface EjTrazaGrafo {
+  id: string;
+  tipo: 'trazaGrafo';
+  titulo: string;
+  bloque?: string;
+  estructura?: string;
+  enunciado: string;
+  pistas?: string[];
+  alResolver?: string;
+  alg: 'dijkstra' | 'floyd';
+  /** Names of the vertices in column order, one letter each («ABCDE», «SABCDT»). */
+  nombres: string;
+  /** «A-B 4, A-C 1» (not directed) or «S->A 4» (directed), with the names above. */
+  aristas: string;
+  /** Where each vertex is drawn, in the order of `nombres`. */
+  pos: [number, number][];
+  /** Dijkstra: the origin, by name. */
+  origen?: string;
+  /** Dijkstra: also ask how many relaxations tie. */
+  empates?: boolean;
+  /** Floyd: also ask the final pred matrix. */
+  pred?: boolean;
+  /** Ask the path between these two vertices (by name) and its cost. */
+  camino?: [string, string];
+  /** Shown once solved. */
+  explicacion: string;
+}
+
+export type Ejercicio = (EjCodigo | EjCoste | EjEspec | EjDispersion | EjTraza | EjTrazaGrafo) & { estructura?: string };
 
 export interface Tema {
   id: string;

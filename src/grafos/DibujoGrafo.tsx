@@ -12,7 +12,7 @@
 import { useId } from 'react';
 import { alcanzables } from '../memoria/comparar';
 import { Contexto, Marco, Memoria, mismoValor, Objeto, TIPO_ARRAY, Valor } from '../memoria/modelo';
-import { INF, letra } from './catalogo';
+import { Grafo, INF, letra } from './catalogo';
 
 const R = 17; // vertex radius
 const U = 92; // one unit of position, in px
@@ -117,7 +117,11 @@ function fuentes(m: Memoria, ctx: Contexto, n: number): Fuente[] {
 
 /** Positions in px: the ones of the context, or a circle. */
 function posiciones(ctx: Contexto, n: number): { pos: [number, number][]; ancho: number; alto: number } {
-  let p = ctx.tipoGrafo?.pos;
+  return posicionesDe(ctx.tipoGrafo?.pos, n);
+}
+
+function posicionesDe(dadas: [number, number][] | undefined, n: number): { pos: [number, number][]; ancho: number; alto: number } {
+  let p = dadas;
   if (!p || p.length < n) p = Array.from({ length: n }, (_, i) => [1.3 + 1.3 * Math.sin((2 * Math.PI * i) / n), 1.3 - 1.3 * Math.cos((2 * Math.PI * i) / n)] as [number, number]);
   const xs = p.slice(0, n).map((q) => q[0]);
   const ys = p.slice(0, n).map((q) => q[1]);
@@ -191,7 +195,7 @@ function estado(m: Memoria, prev: Memoria | undefined, n: number): Estado {
 
 // ---------------------------------------------------------------- the picture
 
-function Dibujo({ f, fPrev, pos, ancho, alto, n, dirigido, est, mostrarPesos }: { f: Fuente; fPrev?: Fuente; pos: [number, number][]; ancho: number; alto: number; n: number; dirigido: boolean; est: Estado; mostrarPesos: boolean }) {
+function Dibujo({ f, fPrev, pos, ancho, alto, n, dirigido, est, mostrarPesos, nombres }: { f: Fuente; fPrev?: Fuente; pos: [number, number][]; ancho: number; alto: number; n: number; dirigido: boolean; est: Estado; mostrarPesos: boolean; nombres?: string }) {
   const uid = useId().replace(/:/g, '');
   const arcos = [...f.arcos.entries()].map(([k, w]) => [...k.split('-').map(Number), w] as [number, number, number]);
   const quitados = fPrev ? [...fPrev.arcos.keys()].filter((k) => !f.arcos.has(k)).map((k) => k.split('-').map(Number) as [number, number]) : [];
@@ -259,7 +263,7 @@ function Dibujo({ f, fPrev, pos, ancho, alto, n, dirigido, est, mostrarPesos }: 
           <g key={i} className={`vertice ${clase}`}>
             <circle cx={x} cy={y} r={R} />
             <text x={x} y={y + 5}>
-              {letra(i)}
+              {nombres?.[i] ?? letra(i)}
             </text>
             {est.dist && (
               <text x={x + R + 3} y={y - R + 4} className={`dist-vertice ${est.distPrev && dPrev !== d ? 'rojo' : ''}`}>
@@ -271,6 +275,19 @@ function Dibujo({ f, fPrev, pos, ancho, alto, n, dirigido, est, mostrarPesos }: 
       })}
     </svg>
   );
+}
+
+const SIN_ESTADO: Estado = { visitados: new Set(), enCola: new Set(), enPila: new Set(), actual: null, mirando: null, dist: null, distPrev: null, pred: null };
+
+/** A graph as it is, with its weights, for the statement of an exercise. */
+export function GrafoFijo({ g, nombres }: { g: Grafo; nombres?: string }) {
+  const { pos, ancho, alto } = posicionesDe(g.pos, g.n);
+  const arcosG = new Map<string, number>();
+  for (const [u, v, w] of g.aristas) {
+    arcosG.set(`${u}-${v}`, w);
+    if (!g.dirigido) arcosG.set(`${v}-${u}`, w);
+  }
+  return <Dibujo f={{ clave: 'g', titulo: 'grafo', arcos: arcosG }} pos={pos} ancho={ancho} alto={alto} n={g.n} dirigido={g.dirigido} est={SIN_ESTADO} mostrarPesos nombres={nombres} />;
 }
 
 // ---------------------------------------------------------------- how memory keeps it

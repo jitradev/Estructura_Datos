@@ -622,7 +622,24 @@ body, .editor-codigo, .editor-codigo *, .dibujo text, code, textarea { font-vari
 .vector-vacio { margin: 12px; }
 
 /* ------------------------------------------------ trace exercises (topic 7) */
-.etiqueta-tipo.traza { background: #dbe8f5; color: #27507a; }
+.etiqueta-tipo.traza, .etiqueta-tipo.trazaGrafo { background: #dbe8f5; color: #27507a; }
+.grafo-traza { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 28px; margin-bottom: 6px; }
+.grafo-traza .grafo-svg { max-width: 420px; }
+.tabla-ancha { overflow-x: auto; }
+.tabla-dijkstra td, .tabla-dijkstra th { white-space: nowrap; }
+.tabla-dijkstra td.cambia, .matriz-floyd td.cambia { color: var(--carmin); font-weight: 700; }
+.traza input.celda-dij { width: 64px; min-width: 52px; text-align: center; font-family: var(--f-mono); }
+.matrices-floyd { display: flex; flex-wrap: wrap; gap: 14px 22px; margin: 8px 0; }
+.matriz-floyd { margin: 0; }
+.matriz-floyd figcaption { font: 0.85rem var(--f-mono); color: var(--grafito); margin-bottom: 4px; }
+.matriz-floyd table { border-collapse: collapse; font: 0.9rem var(--f-mono); }
+.matriz-floyd th { color: var(--grafito); font-weight: 600; padding: 4px 8px; }
+.matriz-floyd td { border: 1px solid var(--linea); min-width: 34px; height: 32px; text-align: center; padding: 2px 4px; background: #fff; }
+.matriz-floyd td.fija { background: var(--hueso); }
+.tabla-dijkstra input[type='text'], .matriz-floyd input[type='text'] { font: inherit; padding: 5px 4px; border-radius: 6px; border: 1.5px solid #d9c9c1; background: #fff; }
+.traza input.bien { border-color: var(--verde); background: var(--verde-claro); }
+.traza input.mal { border-color: var(--carmin); background: var(--rojo-claro); }
+.traza input.celda-floyd { width: 40px; text-align: center; font-family: var(--f-mono); padding: 4px 2px; }
 .ficha-traza { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 6px; }
 .codigo-traza { font: 0.85rem/1.5 var(--f-mono); background: var(--hueso); border: 1px solid var(--linea); border-radius: 8px; padding: 10px 12px; overflow-x: auto; margin: 6px 0 0; }
 .traza-editable, .traza-resuelta { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
